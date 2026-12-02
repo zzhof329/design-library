@@ -257,7 +257,54 @@ svg .lb2{fill:var(--sub);font:11px var(--f-body)}
 .ctbl .t tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 .ctbl .t td.tot{color:var(--accent);font-size:15px}
 .btn.sm{padding:1px 7px;font-size:13px;line-height:1.4}
-/* 구조 */
+/* 설계기준 그룹 (v45) */
+.stgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 2px}
+.stgrp button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);font-family:var(--f-body)}
+.stgrp button:hover{border-color:var(--accent)}
+.stgrp button b{display:block;font-family:var(--f-display);font-size:16px}
+.stgrp button small{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.4}
+.stgrp button.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
+.stgrp button.on b{color:var(--accent)}
+@media (max-width:640px){ .stgrp button small{display:none} .stgrp button{padding:8px 10px;text-align:center} .stgrp button b{font-size:14px} }
+.lead2{margin:12px 0 0;font-size:14.5px}
+.xsvg{max-width:640px;margin:0 auto}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.xgrid .panel{margin-top:12px}
+.xt{width:100%}
+.xt td{vertical-align:top}
+.xt td.txt{text-align:left;white-space:normal}
+.xt td.txt small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+.xt td.xm{text-align:right;white-space:nowrap}
+.xt td.xm b{font-family:var(--f-mono);font-size:17px;color:var(--accent)}
+.xt td.xm small{display:inline;margin-left:2px;color:var(--sub);font-size:11px}
+.xc{display:inline-block;font-family:var(--f-mono);font-size:13px;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:2px;vertical-align:1px}
+.xc.ec{background:rgba(47,111,168,.16);color:#2f6fa8}.xc.es{background:rgba(31,138,112,.16);color:#1f8a70}.xc.ef{background:rgba(106,79,179,.16);color:#6a4fb3}.xc.ea{background:rgba(154,91,0,.16);color:#9a5b00}
+svg .xtag{stroke-width:1.3}
+svg .xtag.ec{fill:rgba(47,111,168,.16);stroke:#2f6fa8}svg .xtag.es{fill:rgba(31,138,112,.16);stroke:#1f8a70}svg .xtag.ef{fill:rgba(106,79,179,.18);stroke:#6a4fb3}svg .xtag.ea{fill:rgba(154,91,0,.16);stroke:#9a5b00}
+svg .xtk{fill:var(--ink);font:700 12.5px var(--f-mono)}
+svg .xtm{fill:var(--accent);font:700 13px var(--f-mono)}
+svg .xtu{fill:var(--sub);font:10px var(--f-body)}
+svg .xrain{stroke:#2f6fa8;stroke-width:1.4;stroke-dasharray:6 4}
+svg .xsnow{stroke:#6a4fb3;stroke-width:1.4;fill:none}
+svg .xwl{stroke:#2f6fa8;stroke-width:1.2;stroke-dasharray:8 5}
+svg .xseg{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+svg .xbig{fill:var(--ink);font:700 28px var(--f-mono)}
+svg .xdash{fill:var(--sub)}
+svg .xbar{fill:#8b939c;stroke:var(--ink);stroke-width:1.2}
+svg .xrib{stroke:#4a5560;stroke-width:2.2}
+svg .xbr{fill:var(--ink)}
+svg .xbl{stroke:var(--ink);stroke-width:3}
+svg .xdim{stroke:#2f6fa8;stroke-width:1.2}
+svg .xdt{fill:#2f6fa8;font:700 13px var(--f-mono)}
+.sflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sfcol{display:flex;flex-direction:column;gap:8px}
+.sfb{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;min-width:150px;max-width:230px}
+.sfb b{display:block;font-family:var(--f-mono);font-size:18px;color:var(--accent)}
+.sfb span{display:block;font-weight:700;font-size:13.5px}
+.sfb small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.sfb.hi{border-color:var(--accent);background:var(--accent-soft)}
+.sfa{font-size:20px;color:var(--sub)}
+@media (max-width:700px){ .sflow{flex-direction:column;align-items:stretch} .sfb{max-width:none} .sfa{text-align:center;transform:rotate(90deg)} }/* 구조 */
 .wide{width:100%;max-height:none;margin-top:12px}
 .wide > .t{width:100%}
 .t td.nw,.t td.nw b{white-space:nowrap}
@@ -551,6 +598,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/struct2.js"></script>
 <script src="data/struct4.js"></script>
 <script src="data/struct5.js"></script>
+<script src="data/rc.js"></script>
 <script src="data/more1.js"></script>
 <script src="data/more2.js"></script>
 <script src="data/more3.js"></script>
@@ -704,9 +752,9 @@ const TABS = [
   {id:"abbr", n:"약어·용어", c:ABBR.length + (window.TERMS||[]).length},
   {id:"danjung", n:"단중표", c:DJ_TOTAL},
   {id:"calc", n:"계산"},
-  {id:"struct", n:"구조"},
+  {id:"struct", n:"설계기준"},
   {id:"tools", n:"도구"},
-  {id:"codes", n:"설계기준·바로가기"}
+  {id:"codes", n:"관련 사이트"}
 ];
 const S = { tab:"home", dj:"H", ff:{}, wt:"", sel:null, len:1, qty:1, extra:true, ab:"", abq:"", pr:PROC[0]?.id, prab:null, gr:0, cc:"bh", st:"methods", cadq:"", al:"", cs:"weight", ws:"types", crs:"cmp", tl:"cad" };
 const CALC_SECS = [["weight","단중 계산","형강·강판·앵커볼트 무게"],["sheet","칼라시트 단중","지붕·벽 골판 (파형·두께)"],["labor","노무 할증 계산","연장·야간·휴일 노무 할증"],["uval","단열재 두께","열관류율·필요 두께"],["sewer","오수량","오수·배수량, 정화조 검토"],["interp","직선보간","표 값 사이 중간 값"]];   // 나중에 할증 계산·단열재 두께 계산 등을 여기에 추가
@@ -780,7 +828,7 @@ function renderSearch(q){
   if(r.gr.length) h += `<h3>강재 규격 ${r.gr.length}</h3>` + lim(r.gr, 10, ({g,gi,r:row}) => `<button class="hit" data-go="struct" data-sub="grades/${gi}"><span class="k">${hl(row[0],q)}</span><span class="v">${esc(g.g)} · ${esc(g.ks)}</span><span class="x">${esc(row.slice(1).filter(Boolean).join(" / "))}</span></button>`);
   if(r.pr.length) h += `<h3>제철 프로세스 ${r.pr.length}</h3>` + lim(r.pr, 8, p => `<button class="hit" data-go="process" data-sub="${p.id}"><span class="k">${p.no}</span><span class="v"><b>${esc(p.name)}</b> — ${hl(p.easy,q)}</span></button>`);
   if(r.cad.length) h += `<h3>도구 (캐드·엑셀) ${r.cad.length}</h3>` + lim(r.cad, 12, ({g,r:row,x}) => `<button class="hit" data-go="tools" data-sub="${x}"><span class="k">${hl(row[0],q)}</span><span class="v">${hl(row[2],q)}</span><span class="x">${esc(row[1]||g.g)}</span></button>`);
-  if(r.cd.length) h += `<h3>설계기준·바로가기 ${r.cd.length}</h3>` + lim(r.cd, 10, i => `<button class="hit" data-go="codes"><span class="k">${hl(i[0],q)}</span><span class="v">${hl(i[1],q)}</span></button>`);
+  if(r.cd.length) h += `<h3>관련 사이트 ${r.cd.length}</h3>` + lim(r.cd, 10, i => `<button class="hit" data-go="codes"><span class="k">${hl(i[0],q)}</span><span class="v">${hl(i[1],q)}</span></button>`);
   return h + "</div>";
 }
 
@@ -806,8 +854,9 @@ function renderHome(){
   </div></section>
   <div class="sec"><h2>주요 내용</h2></div>
   <div class="cards">
-   <button class="card" data-go="codes"><span class="no">01</span><h3>설계기준 · 관련 사이트</h3><p>KDS·KCS 코드 체계와 원문 바로가기, 세움터·국가법령정보센터·KCSC 등 인허가·기준·공사비 관련 사이트</p></button>
-   <button class="card" data-go="struct"><span class="no">02</span><h3>구조 검토</h3><p>설계법·하중·구조 시스템, 철골 접합부·볼트·용접·검사법, 크레인, 지붕 환기 모니터 — 도식으로 정리</p></button>
+   
+   <button class="card" data-go="struct"><span class="no">01</span><h3>설계기준</h3><p>공통(설계법·하중·용접·크레인), 철골조(접합·볼트·강재 규격), 철근콘크리트조(노출등급별 강도·레미콘·철근·피복두께) — 도식으로 정리</p></button>
+   <button class="card" data-go="codes"><span class="no">02</span><h3>관련 사이트</h3><p>KDS·KCS 코드 체계와 원문 바로가기, 세움터·국가법령정보센터·KCSC 등 인허가·기준·공사비 관련 사이트</p></button>
    <button class="card" data-go="process"><span class="no">03</span><h3>제철 프로세스</h3><p>원료 → 제선 → 제강 → 압연 전체 흐름도와 ${S.procN}개 세부 공정의 설비·역할, 공정별 건축 검토 포인트</p></button>
    <button class="card" data-go="abbr"><span class="no">04</span><h3>설비 약어 · 설계 용어</h3><p>CGL·RH·TRT 등 제철 설비 약어와 TOS·TOCR·Take Over Point 등 설계 용어 ${S.words}개</p></button>
    <button class="card" data-go="calc"><span class="no">05</span><h3>설계 계산</h3><p>강재 단중, 칼라시트 단중, 노무 할증, 단열재 두께(열관류율), 오수량, 직선보간 — 근거 기준 원문 링크 포함</p></button>
@@ -1104,7 +1153,7 @@ function gradesBody(){
 
 /* ═════════ 설계기준·바로가기 ═════════ */
 function renderCodes(){
-  return `<div class="shead"><div><h2>설계기준·바로가기</h2><p>업무에 자주 쓰는 사이트와 KDS·KCS 코드 체계. 원문은 공식 사이트에서 확인하세요.</p></div></div>
+  return `<div class="shead"><div><h2>관련 사이트</h2><p>업무에 자주 쓰는 사이트와 KDS·KCS 코드 체계. 원문은 공식 사이트에서 확인하세요.</p></div></div>
   ${linksHtml()}<h3 class="subh">그 밖의 바로가기</h3>
   <div class="links">${SRCS.filter(s=>!(window.LINKS||[]).some(g=>g.items.some(x=>new URL(x.u).host===new URL(s.u).host))).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener"><b>${esc(s.n)} ↗</b><small>${esc(s.d)}</small></a>`).join("")}</div>
   ${CODES.map(c=>`<div class="gcard"><div class="h"><b>${esc(c.grp)}</b></div>${c.items.map(i=>`<div class="code"><span class="k">${esc(i[0])}</span><div>${esc(i[1])}<small>${esc(i[2])}</small></div></div>`).join("")}</div>`).join("")}
@@ -1337,9 +1386,105 @@ function roofBody(){
   <p class="note">${esc(R.note||"")}</p>`;
 }
 
+/* ═════════ 설계기준: 철근콘크리트조 ═════════ */
+const RCD = window.RC || {expo:[],plant:[],flow:[],remiKinds:[],remiTol:[],form:[],bars:[],rebarPts:[],cover:[]};
+const xsv = (b,l,vb) => `<svg class="jsvg wide xsvg" viewBox="${vb}" role="img" aria-label="${l}">${b}</svg>`;
+function expoSvg(){
+  const tag = (x,y,code,mpa,txt,c) => `<rect class="xtag ${c}" x="${x}" y="${y-16}" width="96" height="24" rx="6"/><text class="xtk" x="${x+9}" y="${y+1}">${code}</text><text class="xtm" x="${x+88}" y="${y+1}" text-anchor="end">${mpa}<tspan class="xtu"> MPa</tspan></text>${txt?`<text class="lb2 halo" x="${x}" y="${y+24}">${txt}</text>`:""}`;
+  let h = "";
+  for(let x=4;x<600;x+=16) h += `<line class="hatch" x1="${x}" y1="300" x2="${x+16}" y2="226"/>`;
+  let rain = ""; for(let i=0;i<7;i++){ const x = 30 + i*16, y = 70 + (i%3)*10; rain += `<line class="xrain" x1="${x}" y1="${y}" x2="${x+12}" y2="${y+34}"/>`; }
+  const snow = (x,y) => `<path class="xsnow" d="M${x-6} ${y} h12 M${x} ${y-6} v12 M${x-4} ${y-4} l8 8 M${x+4} ${y-4} l-8 8"/>`;
+  return xsv(`<rect class="conc" x="0" y="224" width="600" height="76" style="opacity:.45"/>${h}<line class="gnd" x1="0" y1="224" x2="600" y2="224"/>
+    <line class="xwl" x1="0" y1="256" x2="600" y2="256"/><text class="lb2 halo" x="596" y="252" text-anchor="end">지하수위</text>
+    <rect class="slab" x="138" y="272" width="324" height="16"/>
+    <rect class="slab" x="134" y="64" width="456" height="10"/><rect class="slab" x="150" y="44" width="10" height="20"/>
+    <rect class="wall" x="150" y="74" width="12" height="198"/><rect class="wall" x="438" y="74" width="12" height="198"/>
+    <rect class="slab" x="162" y="150" width="276" height="8"/><rect class="colm" x="296" y="74" width="9" height="76"/><rect class="colm" x="296" y="158" width="9" height="114"/>
+    <rect class="colm" x="572" y="74" width="9" height="150"/>
+    ${rain}${snow(230,46)}${snow(470,46)}${snow(540,46)}
+    <text class="lb halo" x="230" y="204" text-anchor="middle">건물 내부</text>`
+    + tag(8,160,"EC4","30","비 맞는 외벽","ec") + tag(178,104,"EC1","21","건조한 실내","ec") + tag(332,104,"EC3","27","습한 실내 (보통 습도)","ec")
+    + tag(466,104,"EC3","27","처마 밑 (비 안 맞음)","ec") + tag(276,24,"EF3","30","","ef") + tag(8,252,"EC2","24","물·흙에 닿는 기초","ec")
+    + `<text class="lb2 halo" x="374" y="20">지붕 윗면 (비·동결)</text>`, "노출등급 위치 예시", "0 0 600 300");
+}
+function flowHtml(){
+  const F = RCD.flow; if(F.length < 5) return "";
+  const box = (f,c="") => `<div class="sfb ${c}"><b>${f[0]}</b><span>${esc(f[1])}</span><small>${esc(f[2])}</small></div>`;
+  return `<div class="sflow"><div class="sfcol">${box(F[0])}${box(F[1])}</div><span class="sfa">→</span>${box(F[2])}<span class="sfa">→</span>${box(F[3],"hi")}<span class="sfa">→</span>${box(F[4])}</div>`;
+}
+function expoBody(){
+  return `<p class="lead2">${esc(RCD.expoIntro)}</p>
+  <div class="panel">${expoSvg()}<p class="muted" style="margin:6px 0 0">그림의 숫자는 그 위치 콘크리트의 내구성 최소 강도 (fck)입니다. 예: 비를 맞는 외벽은 EC4 → 30 MPa 이상.</p></div>
+  <div class="xgrid">${RCD.expo.map(g=>`<div class="panel"><h3><span class="xc ${g.c}">${g.k}</span> ${esc(g.n)} <span class="muted mono">${esc(g.en)}</span></h3>
+    <table class="t xt"><tbody>${g.rows.map(r=>`<tr><td class="nw"><b class="mono">${r[0]}</b></td><td class="txt">${esc(r[1])}<small>${esc(r[2])}</small></td><td class="xm"><b>${r[3]}</b><small>MPa</small></td></tr>`).join("")}</tbody></table></div>`).join("")}</div>
+  <p class="note">${esc(RCD.expoNote)}</p>
+  <h3 class="subh">제철플랜트 위치별 예시</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th style="min-width:260px">위치</th><th>노출등급</th><th>최소 강도 (MPa)</th></tr></thead><tbody>${RCD.plant.map(r=>`<tr><td class="txt">${esc(r[0])}</td><td class="mono nw">${esc(r[1])}</td><td class="num"><b>${esc(r[2])}</b></td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="margin-top:6px">${esc(RCD.plantNote)}</p>
+  <h3 class="subh">강도는 이렇게 이어집니다 — 설계 강도에서 레미콘 주문까지</h3>${flowHtml()}
+  <p class="note">${esc(RCD.frNote)}</p>`;
+}
+function remiSvg(){
+  const seg = [["보통",40,100,"콘크리트 종류","보통·경량·포장·고강도"],["25",176,78,"굵은골재 최대치수","mm"],["24",290,78,"호칭강도","MPa"],["150",404,96,"슬럼프","mm (또는 슬럼프 플로)"]];
+  return xsv(seg.map(([t,x,w,k,e],i)=>`<rect class="xseg" x="${x}" y="22" width="${w}" height="54" rx="8"/><text class="xbig" x="${x+w/2}" y="60" text-anchor="middle">${t}</text>${i<3?`<text class="xbig xdash" x="${x+w+(i===0?18:18)}" y="58" text-anchor="middle">-</text>`:""}
+    <line class="ld" x1="${x+w/2}" y1="76" x2="${x+w/2}" y2="96"/><circle class="cdot" cx="${x+w/2}" cy="76" r="3"/><text class="ck halo" x="${x+w/2}" y="114" text-anchor="middle">${k}</text><text class="ce halo" x="${x+w/2}" y="130" text-anchor="middle">${e}</text>`).join(""), "레미콘 호칭 표기", "0 0 540 140");
+}
+function remiconBody(){
+  return `<p class="lead2">${esc(RCD.remiconIntro)}</p><div class="panel">${remiSvg()}<p class="muted" style="margin:6px 0 0">'보통 25-24-150' = 보통 콘크리트, 굵은골재 최대 25mm, 호칭강도 24MPa, 슬럼프 150mm.</p></div>
+  <h3 class="subh">종류별 주문 범위</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>종류</th><th>굵은골재 최대치수 (mm)</th><th>호칭강도 (MPa)</th><th style="min-width:150px">슬럼프 (mm)</th><th style="min-width:150px">쓰임</th></tr></thead><tbody>${RCD.remiKinds.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="txt">${esc(r[4])}</td></tr>`).join("")}</tbody></table></div>
+  <h3 class="subh">받아들일 때 확인하는 값 — 허용차·판정</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>항목</th><th style="min-width:380px">기준</th></tr></thead><tbody>${RCD.remiTol.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">${esc(RCD.remiNote)}</p>
+  <h3 class="subh">거푸집 해체 시기</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th style="min-width:220px">부위</th><th style="min-width:300px">콘크리트 압축강도</th></tr></thead><tbody>${RCD.form.map(r=>`<tr><td class="txt"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="margin-top:6px">${esc(RCD.formNote)}</p>`;
+}
+function rebarSvg(){
+  let ribs = ""; for(let x=56;x<486;x+=14) ribs += `<line class="xrib" x1="${x}" y1="70" x2="${x+8}" y2="96"/>`;
+  return xsv(`<rect class="xbar" x="40" y="70" width="460" height="26" rx="13"/>${ribs}<line class="xrib" x1="40" y1="83" x2="500" y2="83" style="stroke-width:1.6"/>
+    <text class="xbig" x="150" y="44" text-anchor="middle">SD400</text><text class="xbig" x="390" y="44" text-anchor="middle">D22</text>
+    <line class="ld" x1="150" y1="96" x2="150" y2="112"/><circle class="cdot" cx="150" cy="96" r="3"/><text class="ck halo" x="150" y="128" text-anchor="middle">이형철근 · 항복강도 400MPa</text><text class="ce halo" x="150" y="143" text-anchor="middle">SD = Steel Deformed bar</text>
+    <line class="ld" x1="390" y1="96" x2="390" y2="112"/><circle class="cdot" cx="390" cy="96" r="3"/><text class="ck halo" x="390" y="128" text-anchor="middle">호칭 22 · 공칭지름 22.2mm</text><text class="ce halo" x="390" y="143" text-anchor="middle">387.1 mm² · 3.04 kg/m</text>`, "철근 표기", "0 0 540 152");
+}
+function rebarBody(){
+  const g = (typeof GR!=="undefined" ? GR : []).find(x=>x.ks==="KS D 3504");
+  return `<p class="lead2">${esc(RCD.rebarIntro)}</p><div class="panel">${rebarSvg()}</div>
+  <div class="ctwo"><div><h3 class="subh">규격별 지름·단면적·단위중량</h3><div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>호칭</th><th>공칭지름 (mm)</th><th>단면적 (mm²)</th><th>단위중량 (kg/m)</th></tr></thead><tbody>${RCD.bars.map(b=>`<tr><td class="mono"><b>${b[0]}</b></td><td class="num">${b[1]}</td><td class="num">${b[2].toLocaleString()}</td><td class="num">${b[3]}</td></tr>`).join("")}</tbody></table></div></div>
+  <div>${g?`<h3 class="subh">강도 기호</h3><div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>기호</th><th>항복강도 (MPa)</th><th>구분</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td class="mono nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="txt">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>`:""}
+  <div class="panel"><h3>정착·이음·갈고리</h3><ul>${RCD.rebarPts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div></div>
+  <p class="note">KS D 3504 · KDS 14 20 52 정리. 철근 물량은 계산 탭의 단중 계산이나 단중표와 함께 쓰세요.</p>`;
+}
+function coverSvg(){
+  let h = ""; for(let y=74;y<210;y+=14) h += `<line class="hatch" x1="372" y1="${y}" x2="420" y2="${y-30}"/>`;
+  const dim = (x1,y1,x2,y2,t,tx,ty,a="middle") => `<line class="xdim" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-start="url(#xda)" marker-end="url(#xda)"/><text class="xdt halo" x="${tx}" y="${ty}" text-anchor="${a}">${t}</text>`;
+  return xsv(`<defs><marker id="xda" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+    <rect class="conc" x="40" y="30" width="140" height="170"/><rect x="60" y="50" width="100" height="130" rx="6" class="rb" style="stroke:#d62828"/>
+    ${[78,110,142].map(x=>`<circle class="xbr" cx="${x}" cy="164" r="7"/><circle class="xbr" cx="${x}" cy="66" r="6"/>`).join("")}
+    ${dim(110,180,110,200,"40","124","195","start")}${dim(40,115,60,115,"40","50","108")}
+    <text class="lb halo" x="110" y="222" text-anchor="middle">보 (실내) — 스터럽 바깥면까지</text>
+    <rect class="conc" x="300" y="20" width="60" height="180"/><rect class="conc" x="360" y="60" width="160" height="140" style="opacity:.45"/>${h}<line class="gnd" x1="360" y1="60" x2="520" y2="60"/>
+    <line class="xbl" x1="316" y1="28" x2="316" y2="194"/><line class="xbl" x1="342" y1="28" x2="342" y2="194"/>
+    ${dim(300,120,316,120,"20","296","112","end")}${dim(342,150,360,150,"50","372","146","start")}
+    <text class="lb2 halo" x="440" y="90" text-anchor="middle">흙</text><text class="lb2 halo" x="250" y="40" text-anchor="middle">실내</text>
+    <text class="lb halo" x="410" y="222" text-anchor="middle">지하 외벽 — 흙 쪽 50 (D19 이상) · 실내 쪽 20</text>`, "피복두께 도식", "0 0 540 232");
+}
+function coverBody(){
+  return `<p class="lead2">${esc(RCD.coverIntro)}</p><div class="panel">${coverSvg()}<p class="muted" style="margin:6px 0 0">빨간 선이 스터럽(띠철근), 검은 점·선이 주철근입니다. 숫자는 최소 피복두께(mm).</p></div>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th style="min-width:300px">조건</th><th style="min-width:160px">예</th><th>최소 피복 (mm)</th></tr></thead><tbody>${RCD.cover.map(r=>`<tr><td class="txt">${esc(r[0])}</td><td class="txt">${esc(r[1])}</td><td class="num"><b>${r[2]}</b></td></tr>`).join("")}</tbody></table></div>
+  <p class="note">${esc(RCD.coverNote)}</p>`;
+}
+const ST_GROUPS = [
+  ["common","공통","설계법 · 하중 · 구조 시스템 · 용접 · 크레인 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["roof","지붕 환기"]]],
+  ["steel","철골조","접합부 상세 · 접합 방식 · 볼트 · 강재 규격",[["joints","접합부 상세"],["conn","접합 방식"],["bolts","볼트"],["grades","강재 규격"]]],
+  ["rc","철근콘크리트조","접합 · 콘크리트 강도 · 레미콘 · 철근 · 피복두께",[["rcconn","접합 방식"],["expo","콘크리트 강도"],["remicon","레미콘 · 거푸집"],["rebar","철근"],["cover","피복두께"]]]
+];
+
 function renderStruct(){
-  const secs = [["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["joints","철골 접합부"],["conn","접합 방식"],["weld","용접"],["crane","크레인"],["roof","지붕 환기"],["grades","강재 규격"]];
-  const cur = secs.some(x=>x[0]===S.st) ? S.st : "methods";
+  const gk = ST_GROUPS.find(g=>g[0]===S.st), all = ST_GROUPS.flatMap(g=>g[3].map(x=>x[0]));
+  const cur = gk ? gk[3][0][0] : all.includes(S.st) ? S.st : "methods";
+  const grp = ST_GROUPS.find(g=>g[3].some(x=>x[0]===cur));
   let body = "";
   if(cur==="methods"){
     body = `<div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>구분</th><th>약칭</th><th style="min-width:300px">내용</th><th style="min-width:210px">확인 식</th><th style="min-width:190px">적용</th></tr></thead><tbody>${SD.methods.map(m=>`<tr><td class="nw"><b>${esc(m.n)}</b></td><td class="mono nw">${esc(m.en)}<small>${esc(m.full)}</small></td><td class="txt">${esc(m.how)}</td><td class="eqc">${esc(m.eq)}</td><td class="txt">${esc(m.use)}</td></tr>`).join("")}</tbody></table></div>
@@ -1374,11 +1519,18 @@ function renderStruct(){
     body = roofBody();
   } else if(cur==="grades"){
     body = gradesBody();
+  } else if(cur==="bolts"){ body = boltBody();
+  } else if(cur==="rcconn"){ body = rcBody();
+  } else if(cur==="expo"){ body = expoBody();
+  } else if(cur==="remicon"){ body = remiconBody();
+  } else if(cur==="rebar"){ body = rebarBody();
+  } else if(cur==="cover"){ body = coverBody();
   } else {
     body = connBody();
   }
-  return `<div class="shead"><div><h2>구조</h2><p>구조설계의 기본 — 설계법, 하중, 구조 시스템, 철골 접합부, 용접, 크레인, 지붕 환기, 강재 규격.</p></div></div>
-  <div class="psub">${secs.map(([k,n])=>`<button class="${k===cur?"on":""}" data-go="struct" data-sub="${k}">${n}</button>`).join("")}</div>${body}`;
+  return `<div class="shead"><div><h2>설계기준</h2><p>구조설계의 기준과 상세 — 공통 사항, 철골조, 철근콘크리트조로 나눠 도식으로 정리했습니다.</p></div></div>
+  <div class="stgrp">${ST_GROUPS.map(g=>`<button class="${g===grp?"on":""}" data-go="struct" data-sub="${g[0]}"><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}</div>
+  <div class="psub">${grp[3].map(([k,n])=>`<button class="${k===cur?"on":""}" data-go="struct" data-sub="${k}">${n}</button>`).join("")}</div>${body}`;
 }
 
 /* ═════════ 캐드 ═════════ */
@@ -1648,10 +1800,10 @@ function rcBody(){
 function connBody(){
   const K = S4.conn;
   const tbl = `<div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>접합 방식</th><th>영문</th><th style="min-width:320px">특징</th><th>주로 쓰는 곳</th></tr></thead><tbody>${SD.connTypes.map(c=>`<tr><td class="nw"><b>${esc(c[0])}</b></td><td class="mono nw">${esc(c[1])}</td><td class="txt">${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join("")}</tbody></table></div>`;
-  return `<p class="muted" style="margin:12px 0 0">철골 구조의 접합 기준입니다. 볼트 종류와 콘크리트 구조의 접합은 아래쪽에 있습니다.</p><div class="jgrid">${K.main.map(c=>`<div class="panel"><h3>${esc(c.n)} <span class="muted mono">${esc(c.en)}</span></h3>${connSvg(c.id==="pin")}
+  return `<p class="muted" style="margin:12px 0 0">철골 구조의 접합 기준입니다. 볼트 종류는 '볼트', 철근콘크리트의 접합은 '철근콘크리트조'에 있습니다.</p><div class="jgrid">${K.main.map(c=>`<div class="panel"><h3>${esc(c.n)} <span class="muted mono">${esc(c.en)}</span></h3>${connSvg(c.id==="pin")}
       <ul class="cpts">${c.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><p class="muted" style="margin:6px 0 0"><b>주로 쓰는 곳</b> ${esc(c.use)}</p></div>`).join("")}</div>
     <div class="cgrid4">${K.sub.map(c=>`<div class="panel"><h3>${esc(c.n)} <span class="muted mono">${esc(c.en)}</span></h3>${CONN_SUB_SVG[c.id]()}<p style="margin:6px 0;font-size:14px">${esc(c.d)}</p><p class="muted" style="margin:0"><b>주로 쓰는 곳</b> ${esc(c.use)}</p></div>`).join("")}</div>
-    <p class="note">${esc(K.note)}</p><h3 class="subh">한눈에 비교</h3>${tbl}` + boltBody() + rcBody();
+    <p class="note">${esc(K.note)}</p><h3 class="subh">한눈에 비교</h3>${tbl}`;
 }
 
 function weldBody(){
