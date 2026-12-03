@@ -332,7 +332,17 @@ svg .xdt{fill:#2f6fa8;font:700 13px var(--f-mono)}
 .sfb small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 .sfb.hi{border-color:var(--accent);background:var(--accent-soft)}
 .sfa{font-size:20px;color:var(--sub)}
-@media (max-width:700px){ .sflow{flex-direction:column;align-items:stretch} .sfb{max-width:none} .sfa{text-align:center;transform:rotate(90deg)} }/* 구조 */
+@media (max-width:700px){ .sflow{flex-direction:column;align-items:stretch} .sfb{max-width:none} .sfa{text-align:center;transform:rotate(90deg)} }/* 하중 계수표 (v47) */
+.ldimp td ul{margin:0;padding-left:18px;text-align:left}
+.ldimp td ul li{margin:2px 0;font-size:13.5px;line-height:1.45}
+.ldimp th.g{font-size:18px;font-family:var(--f-mono)}
+.ldimp td.kv b{font-family:var(--f-mono);font-size:18px;color:var(--accent)}
+.ldimp td.kv small{display:block;color:var(--sub);font-size:12px}
+.ldimp td.lab{font-weight:700;white-space:nowrap}
+.sfb small.pl{white-space:pre-line}
+.ldeq{font-family:var(--f-mono);font-size:18px;font-weight:700;color:var(--accent);text-align:center;padding:12px;border:1px dashed var(--accent);border-radius:10px;margin:12px 0;background:var(--accent-soft);overflow-x:auto}
+.ldsdc td.c{font-family:var(--f-mono);font-weight:700}
+.ldsdc td.c.D{color:#b23b3b}.ldsdc td.c.C{color:#9a5b00}.ldsdc td.c.B{color:#2f6fa8}.ldsdc td.c.A{color:#1f8a70}/* 구조 */
 .wide{width:100%;max-height:none;margin-top:12px}
 .wide > .t{width:100%}
 .t td.nw,.t td.nw b{white-space:nowrap}
@@ -635,6 +645,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/links.js"></script>
 <script src="data/more6.js"></script>
 <script src="data/more7.js"></script>
+<script src="data/loads47.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -798,7 +809,7 @@ function readHash(){
   if(t==="abbr"){ S.ab = (a && (ACATS[a] || a==="terms")) ? a : ""; S.tc = a==="terms" && b && (window.TERM_CATS||{})[b] ? b : ""; }
   if(t==="calc"){ if(a && CALC_SECS.some(x=>x[0]===a)) S.cs = a; if(b && CALCS.some(c=>c.id===b)) S.cc = b; }
   if(t==="tools" && a){ if(S.tl !== a) S.cadq = ""; S.tl = a; }
-  if(t==="struct" && a){ S.st = a; if(a==="grades" && b && GR[+b]) S.gr = +b; if(a==="weld" && b) S.ws = b; if(a==="crane" && b) S.crs = b; }
+  if(t==="struct" && a){ S.st = a; if(a==="grades" && b && GR[+b]) S.gr = +b; if(a==="weld" && b) S.ws = b; if(a==="crane" && b) S.crs = b; if(a==="loads") S.lds = b||""; }
 }
 function go(tab, sub){ const h = sub!=null && sub!=="" ? `${tab}/${sub}` : tab; if(location.hash.slice(1)!==h) location.hash = h; else render(); }
 window.addEventListener("hashchange", () => { const old = S.tab; readHash(); render(); if(old!==S.tab) window.scrollTo({top:0}); });
@@ -1637,6 +1648,68 @@ function finishBody(){
   <p class="note">${esc(SF.note)}</p>`;
 }
 
+const LD_SUBS = [["kinds","하중 종류"],["imp","중요도 · 내진등급"],["seis","지진하중"],["wind","풍하중 · 적설하중"]];
+function ldNav(){
+  if(!window.LOADK) return "";
+  const cur = LD_SUBS.some(x=>x[0]===S.lds) ? S.lds : "kinds";
+  return `<div class="psub lv2">${LD_SUBS.map(([k,n])=>`<button class="${k===cur?"on":""}" data-go="struct" data-sub="loads/${k}">${esc(n)}</button>`).join("")}</div>`;
+}
+function ldTbl(head, rows, cls){
+  return `<div class="tbl-wrap wide"><table class="t ctr ${cls||""}"><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function loadsBody(){
+  const L = window.LOADK, cur = S.lds;
+  if(cur==="imp"){
+    const I = L.imp, C = I.cols;
+    return `<p class="lead2">${esc(I.law)}</p>
+    <div class="tbl-wrap wide"><table class="t ctr ldimp"><thead><tr><th>중요도</th>${C.map(c=>`<th class="g">${c.g}</th>`).join("")}</tr></thead><tbody>
+      <tr><td class="lab">건축물의 용도 및 규모</td>${C.map(c=>`<td style="min-width:${c.use.length>2?240:150}px"><ul>${c.use.map(u=>`<li>${esc(u)}</li>`).join("")}</ul></td>`).join("")}</tr>
+      <tr><td class="lab">지진 중요도계수 Iₑ</td>${C.map(c=>`<td class="kv"><b>${c.ie}</b><small>별표 11</small></td>`).join("")}</tr>
+      <tr><td class="lab">내진등급</td>${C.map(c=>`<td><b>${esc(c.eg)}</b></td>`).join("")}</tr>
+      <tr><td class="lab">풍하중 중요도계수 I_w</td>${C.map(c=>`<td class="kv"><b>${c.w}</b><small>KDS 41 12 00</small></td>`).join("")}</tr>
+      <tr><td class="lab">적설하중 중요도계수 I_s</td>${C.map(c=>`<td class="kv"><b>${c.s}</b><small>KDS 41 12 00</small></td>`).join("")}</tr>
+    </tbody></table></div>
+    <p class="muted" style="margin-top:6px">${esc(I.lawNote)}</p>
+    <h3 class="subh">제철플랜트 건물에 대입하면</h3>
+    ${ldTbl(["건물","중요도 판단"], I.plant.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}
+    <p class="note">${esc(I.note)}</p>`;
+  }
+  if(cur==="seis"){
+    const E = L.seis, sdc = (rows)=>rows.map(r=>`<tr><td class="nw">${esc(r[0])}</td>${r.slice(1).map(v=>`<td class="c ${v}">${v}</td>`).join("")}</tr>`);
+    return `<h3 class="subh">설계 지진력이 정해지는 순서</h3>
+    <div class="sflow">${E.flow.map((f,i)=>(i?`<span class="sfa">→</span>`:"")+`<div class="sfb${f.hi?" hi":""}"><span>${esc(f.t)}</span><b>${esc(f.v)}</b><small class="pl">${esc(f.d)}</small></div>`).join("")}</div>
+    <div class="xgrid">
+      <div class="panel"><h3>지진구역 · 지진구역계수 Z</h3>${ldTbl(["구역","Z","행정구역"], E.zones.map(z=>`<tr><td><b>${z.z}</b></td><td class="mono"><b>${z.Z}</b></td><td class="txt">${esc(z.area)}${z.ex?`<small style="display:block;color:var(--accent);margin-top:3px">${esc(z.ex)}</small>`:""}</td></tr>`))}</div>
+      <div class="panel"><h3>위험도계수 I (재현주기별)</h3>${ldTbl(["재현주기 (년)","I"], E.risk.map(r=>`<tr${r[0]==="2,400"?' style="background:var(--accent-soft)"':""}><td class="mono">${r[0]}</td><td class="mono"><b>${r[1]}</b></td></tr>`))}<p class="muted" style="margin:6px 0 0">건축물은 재현주기 2,400년(I = 2.0) 지진을 기준으로 설계합니다.</p></div>
+    </div>
+    <h3 class="subh">지반의 분류</h3>
+    ${ldTbl(["지반종류","분류","기반암 깊이 H","토층 평균 전단파속도"], E.soil.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="txt">${esc(r[1])}</td><td class="nw">${esc(r[2])}</td><td class="nw">${esc(r[3])}</td></tr>`))}
+    <div class="xgrid">
+      <div class="panel"><h3>단주기 지반증폭계수 Fₐ</h3>${ldTbl(["지반","S ≤ 0.1","S = 0.2","S = 0.3"], E.fa.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td>${r.slice(1).map(v=>`<td class="mono">${v}</td>`).join("")}</tr>`))}</div>
+      <div class="panel"><h3>1초주기 지반증폭계수 Fᵥ</h3>${ldTbl(["지반","S ≤ 0.1","S = 0.2","S = 0.3"], E.fv.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td>${r.slice(1).map(v=>`<td class="mono">${v}</td>`).join("")}</tr>`))}</div>
+    </div>
+    <h3 class="subh">내진설계범주</h3>
+    <div class="xgrid">
+      <div class="panel"><h3>단주기 S_DS 기준</h3>${ldTbl(["S_DS","특등급","Ⅰ등급","Ⅱ등급"], sdc(E.sdcDS), "ldsdc")}</div>
+      <div class="panel"><h3>1초주기 S_D1 기준</h3>${ldTbl(["S_D1","특등급","Ⅰ등급","Ⅱ등급"], sdc(E.sdcD1), "ldsdc")}</div>
+    </div>
+    <p class="muted" style="margin-top:6px">두 표에서 나온 범주 중 더 엄한 쪽을 적용합니다.</p>
+    <h3 class="subh">계산 예시 — 지진구역 Ⅰ, 지반 S4, 내진Ⅱ등급</h3>
+    ${ldTbl(["항목","값"], E.example.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}
+    <h3 class="subh">설계검토 포인트</h3><ul>${E.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+    <p class="note">${esc(E.note)}</p>`;
+  }
+  const W = L.wind, N = L.snow;
+  const parts = (p)=>ldTbl(["기호","이름","내용"], p.map(r=>`<tr><td class="mono nw"><b>${esc(r[0])}</b></td><td class="nw">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td></tr>`));
+  return `<h3 class="subh">풍하중 — 설계풍속</h3><div class="ldeq">${esc(W.eq)}</div>${parts(W.parts)}
+    <h3 class="subh">노풍도 (지표면 조도 구분)</h3>
+    ${ldTbl(["노풍도","주변 지표면 상태"], W.rough.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}
+    <ul>${W.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+    <p class="note">${esc(W.note)}</p>
+    <h3 class="subh">적설하중 — 지붕 설계적설하중</h3><div class="ldeq">${esc(N.eq)}</div>${parts(N.parts)}
+    <ul>${N.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+    <p class="note">${esc(N.note)}</p>`;
+}
 const ST_GROUPS = [
   ["common","공통","설계법 · 하중 · 용접 · 크레인 · 건설기구 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["equip","건설기구"],["roof","지붕 환기"]]],
   ["steel","철골조","접합 · 볼트 · 강재 규격 · 마감(칼라시트)",[["joints","접합부 상세"],["conn","접합 방식"],["bolts","볼트"],["grades","강재 규격"],["finish","마감 (칼라시트)"]]],
@@ -1654,9 +1727,9 @@ function renderStruct(){
     <div class="two">${SD.limits.map(l=>`<div class="panel"><h3>${esc(l.n)} <span class="muted mono">${esc(l.en)}</span></h3><p class="eqline">${esc(l.eq)}</p><p style="margin:6px 0 0;font-size:14px">${esc(l.what)}</p></div>`).join("")}</div>
     <p class="note">현행 국내 기준: 철근콘크리트는 강도설계법(KDS 14 20), 강구조는 하중저항계수설계법(KDS 14 31)이 기본입니다. 허용응력설계법은 기존 건축물 검토 등에 일부 쓰입니다.</p>`;
   } else if(cur==="loads"){
-    body = `<div class="panel">${loadsSvg()}</div>
+    body = ldNav() + (S.lds && S.lds!=="kinds" && window.LOADK ? loadsBody() : `<div class="panel">${loadsSvg()}</div>
     <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>기호</th><th>하중</th><th>영문</th><th style="min-width:300px">내용</th><th style="min-width:240px">설계검토 포인트</th></tr></thead><tbody>${SD.loads.map(l=>`<tr><td class="mono"><b>${esc(l.k)}</b></td><td class="nw"><b>${esc(l.n)}</b></td><td class="mono nw">${esc(l.en)}</td><td class="txt">${esc(l.d)}</td><td class="txt">${esc(l.p)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note">${esc(SD.loadNote)}</p>`;
+    <p class="note">${esc(SD.loadNote)}</p>`);
   } else if(cur==="systems"){
     const S4 = SD.systems;
     body = `<div class="tbl-wrap wide"><table class="t ctr sys"><thead><tr><th>구분</th>${S4.map(s=>`<th>${esc(s.n)}</th>`).join("")}</tr></thead><tbody>
