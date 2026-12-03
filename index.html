@@ -371,6 +371,8 @@ table.ldimp li.kx em{font-style:normal;font-size:11px;border:1px solid var(--lin
 .ldlinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .ldlinks a{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;text-decoration:none;background:var(--surface)}
 .ldlinks a:hover{background:var(--accent-soft)}
+.ldimpn{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14px;line-height:1.6}
+.ldimpn b{margin-right:6px}
 .eqv{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .eqv .eb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:82px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}
 .eqv .eb.lhs{border-color:var(--accent);background:var(--accent-soft)}
@@ -683,6 +685,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/more7.js"></script>
 <script src="data/loads49.js"></script>
 <script src="data/mas49.js"></script>
+<script src="data/fix53.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -1746,15 +1749,16 @@ function loadsBody(){
   const W = L.wind, N = L.snow;
   const sub = (x)=>esc(x).replace(/_(\w+)/,"<sub>$1</sub>");
   const eqv = (lhs, p)=>`<div class="eqv"><div class="eb lhs"><span class="s">${sub(lhs[0])}</span><span class="n">${esc(lhs[1])}</span></div><span class="op">=</span>${p.map((r,i)=>(i?`<span class="op">×</span>`:"")+`<div class="eb"><span class="s">${sub(r[0])}</span><span class="n">${esc(r[1])}</span></div>`).join("")}</div>`;
+  const lks = (X)=>(X.impNote?`<p class="ldimpn"><b>중요도계수 근거</b> ${esc(X.impNote)}</p>`:"")+(X.links?`<div class="ldlinks">${X.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`:"");
   const parts = (p)=>ldTbl(["기호","이름","내용"], p.map(r=>`<tr><td class="nw"><b>${sub(r[0])}</b></td><td class="nw">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td></tr>`));
   return `<h3 class="subh">풍하중 — 설계풍속</h3>${W.lhs?eqv(W.lhs,W.parts):`<div class="ldeq">${esc(W.eq)}</div>`}${parts(W.parts)}
     <h3 class="subh">노풍도 (지표면 조도 구분)</h3>
     ${ldTbl(["노풍도","주변 지표면 상태"], W.rough.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}
     <ul>${W.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
-    <p class="note">${esc(W.note)}</p>
+    ${lks(W)}<p class="note">${esc(W.note)}</p>
     <h3 class="subh">적설하중 — 평지붕 설하중</h3>${N.lhs?eqv(N.lhs,N.parts):`<div class="ldeq">${esc(N.eq)}</div>`}${parts(N.parts)}
     <ul>${N.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
-    <p class="note">${esc(N.note)}</p>`;
+    ${lks(N)}<p class="note">${esc(N.note)}</p>`;
 }
 const ST_GROUPS = [
   ["common","공통","설계법 · 하중 · 용접 · 크레인 · 건설기구 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["equip","건설기구"],["roof","지붕 환기"]]],
