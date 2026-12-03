@@ -257,15 +257,43 @@ svg .lb2{fill:var(--sub);font:11px var(--f-body)}
 .ctbl .t tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 .ctbl .t td.tot{color:var(--accent);font-size:15px}
 .btn.sm{padding:1px 7px;font-size:13px;line-height:1.4}
-/* 설계기준 그룹 (v45) */
-.stgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 2px}
+/* v46 건설기구 · 조적 · 칼라시트 */
+svg .eqarm{stroke:#e07b39;stroke-width:20;stroke-linecap:round;fill:none}
+svg .eqarm2{stroke:#e07b39;stroke-width:13;stroke-linecap:round;fill:none}
+svg .eqcyl{stroke:#4a5560;stroke-width:6;stroke-linecap:round;fill:none}
+svg .eqbl{fill:#3d63b8;stroke:#1f3b7a;stroke-width:1.2}
+.ctwo > *{min-width:0}
+.alias{margin:0 0 4px;font-size:13px;color:var(--sub)}
+.alias b{color:var(--accent)}
+svg .brk{fill:#c4643e;stroke:#7a3418;stroke-width:1}
+svg .brk2{fill:#d98a68;stroke:#7a3418;stroke-width:1}
+svg .brk3{fill:#9c4a2a;stroke:#5e2a14;stroke-width:1}
+svg .brkh{fill:#7a3418;stroke:#4a1e0c;stroke-width:1}
+svg .brk0{fill:none;stroke:var(--sub);stroke-width:1;stroke-dasharray:3 2}
+svg .bk{fill:#b9bdc2;stroke:var(--ink);stroke-width:1.2}
+svg .bk2{fill:#d4d7db;stroke:var(--ink);stroke-width:1.2}
+svg .bk3{fill:#9ea3a9;stroke:var(--ink);stroke-width:1.2}
+svg .bkh{fill:#6b7178;stroke:var(--ink);stroke-width:1}
+svg .sfw{fill:#dfe8f1;stroke:var(--ink);stroke-width:1.2}
+svg .sfw2{fill:#c3d0de;stroke:var(--ink);stroke-width:1.2}
+svg .sfroof{fill:#b9c7d6;stroke:var(--ink);stroke-width:1.2}
+svg .sfr{stroke:#7f93a8;stroke-width:.8}
+svg .sftr{stroke:#d9534f;stroke-width:3;stroke-linecap:round}
+svg .sfd{fill:#f4f6f8;stroke:var(--ink);stroke-width:1}
+svg .sfsk{fill:#fff6c9;stroke:#b8a000;stroke-width:1}
+svg .sfn{fill:var(--accent);stroke:#fff;stroke-width:1.5}
+svg .sfnt{fill:#fff;font:700 12px var(--f-mono)}
+.sfno{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:700 12.5px var(--f-mono);align-items:center;justify-content:center}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) svg .sfw{fill:#3a4652} :root:not([data-theme="light"]) svg .sfw2{fill:#2f3a45} :root:not([data-theme="light"]) svg .sfroof{fill:#46566a} :root:not([data-theme="light"]) svg .sfd{fill:#26303a} :root:not([data-theme="light"]) svg .bk2{fill:#8d9298} }
+:root[data-theme="dark"] svg .sfw{fill:#3a4652} :root[data-theme="dark"] svg .sfw2{fill:#2f3a45} :root[data-theme="dark"] svg .sfroof{fill:#46566a} :root[data-theme="dark"] svg .sfd{fill:#26303a} :root[data-theme="dark"] svg .bk2{fill:#8d9298}/* 설계기준 그룹 (v45) */
+.stgrp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 2px}
 .stgrp button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);font-family:var(--f-body)}
 .stgrp button:hover{border-color:var(--accent)}
 .stgrp button b{display:block;font-family:var(--f-display);font-size:16px}
 .stgrp button small{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.4}
 .stgrp button.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
 .stgrp button.on b{color:var(--accent)}
-@media (max-width:640px){ .stgrp button small{display:none} .stgrp button{padding:8px 10px;text-align:center} .stgrp button b{font-size:14px} }
+@media (max-width:640px){ .stgrp{grid-template-columns:repeat(2,minmax(0,1fr))} .stgrp button small{display:none} .stgrp button{padding:8px 10px;text-align:center} .stgrp button b{font-size:14px} }
 .lead2{margin:12px 0 0;font-size:14.5px}
 .xsvg{max-width:640px;margin:0 auto}
 .xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
@@ -606,6 +634,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/more5.js"></script>
 <script src="data/links.js"></script>
 <script src="data/more6.js"></script>
+<script src="data/more7.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -855,7 +884,7 @@ function renderHome(){
   <div class="sec"><h2>주요 내용</h2></div>
   <div class="cards">
    
-   <button class="card" data-go="struct"><span class="no">01</span><h3>설계기준</h3><p>공통(설계법·하중·용접·크레인), 철골조(접합·볼트·강재 규격), 철근콘크리트조(노출등급별 강도·레미콘·철근·피복두께) — 도식으로 정리</p></button>
+   <button class="card" data-go="struct"><span class="no">01</span><h3>설계기준</h3><p>공통(설계법·하중·용접·크레인·건설기구), 철골조(접합·볼트·강재 규격·칼라시트 마감), 철근콘크리트조(노출등급별 강도·레미콘·철근), 조적조(벽돌·블록) — 도식으로 정리</p></button>
    <button class="card" data-go="codes"><span class="no">02</span><h3>관련 사이트</h3><p>KDS·KCS 코드 체계와 원문 바로가기, 세움터·국가법령정보센터·KCSC 등 인허가·기준·공사비 관련 사이트</p></button>
    <button class="card" data-go="process"><span class="no">03</span><h3>제철 프로세스</h3><p>원료 → 제선 → 제강 → 압연 전체 흐름도와 ${S.procN}개 세부 공정의 설비·역할, 공정별 건축 검토 포인트</p></button>
    <button class="card" data-go="abbr"><span class="no">04</span><h3>설비 약어 · 설계 용어</h3><p>CGL·RH·TRT 등 제철 설비 약어와 TOS·TOCR·Take Over Point 등 설계 용어 ${S.words}개</p></button>
@@ -1475,10 +1504,144 @@ function coverBody(){
   <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th style="min-width:300px">조건</th><th style="min-width:160px">예</th><th>최소 피복 (mm)</th></tr></thead><tbody>${RCD.cover.map(r=>`<tr><td class="txt">${esc(r[0])}</td><td class="txt">${esc(r[1])}</td><td class="num"><b>${r[2]}</b></td></tr>`).join("")}</tbody></table></div>
   <p class="note">${esc(RCD.coverNote)}</p>`;
 }
+/* ═════════ 설계기준: 건설기구 · 조적조 · 칼라시트 마감 (v46) ═════════ */
+const EQ = window.EQUIP || {parts:[],att:[],vs:[],machines:[]};
+const MS = window.MAS || {bricks:[],pieces:[],thick:[],blockTypes:[],blockGrades:[],bonds:[],rules:[]};
+const SF = window.SHEETFIN || {parts:[],terms:[]};
+const asv = (b,l) => `<svg class="wsvg" viewBox="0 0 240 160" role="img" aria-label="${l}">${b}</svg>`;
+function excSvg(){
+  let wh = ""; for(let x=92;x<290;x+=38) wh += `<circle class="nut" cx="${x}" cy="230" r="11"/>`;
+  return `<svg class="jsvg wide xsvg" viewBox="0 0 640 310" role="img" aria-label="굴착기 부위 명칭">
+    <line class="gnd" x1="10" y1="250" x2="630" y2="250"/>
+    <rect class="rail" x="70" y="212" width="230" height="36" rx="18"/>${wh}<rect class="rail" x="150" y="198" width="70" height="14"/>
+    <path class="trl" d="M60 200 L60 150 L100 140 L300 140 L300 200 Z"/><path class="rail" d="M48 196 L48 152 L78 146 L78 196 Z"/>
+    <rect class="trl" x="222" y="80" width="64" height="62" rx="6"/><rect class="eq" x="232" y="88" width="46" height="32" rx="3"/>
+    <path class="eqarm" d="M276 148 L404 54"/><path class="eqcyl" d="M238 176 L338 108"/><path class="eqarm2" d="M404 54 L468 164"/><path class="eqcyl" d="M416 46 L452 128"/>
+    <path class="rail" d="M458 158 L500 168 Q506 200 480 216 L452 206 Z"/><path class="rail" d="M452 206 l-6 8 l10 -3 z M466 211 l-4 9 l10 -4 z"/>`
+    + call(340,101,300,30,"붐","Boom","end") + call(437,111,520,92,"암","Arm") + call(486,196,520,150,"어태치먼트 (버킷)","Attachment")
+    + call(254,104,170,62,"운전실","Cab","end") + call(160,168,120,112,"상부 선회체","Upper Structure","end")
+    + call(62,186,30,272,"카운터웨이트","Counterweight") + call(220,240,330,272,"하부 주행체 (무한궤도)","Crawler") + `</svg>`;
+}
+const ATT_SVG = {
+  bucket: () => asv(`<path class="eqarm2" d="M10 20 L108 46"/><path class="rail" d="M100 38 L150 50 Q158 92 128 112 L98 100 Z"/><path class="rail" d="M98 100 l-6 9 l11 -3 z M112 106 l-5 10 l11 -4 z"/><path class="conc" d="M150 150 Q180 112 230 150 Z"/>${tl(120,140,"흙을 퍼 담음","middle","wlb2")}`, "버킷"),
+  breaker: () => asv(`<path class="eqarm2" d="M10 20 L108 40"/><rect class="trl" x="98" y="34" width="26" height="16" rx="3"/><rect class="rail" x="100" y="50" width="22" height="58" rx="4"/><rect class="nut" x="107" y="108" width="8" height="22"/><path class="nut" d="M107 130 L111 140 L115 130 Z"/>
+    <rect class="conc" x="40" y="140" width="170" height="16"/><path class="dfl" d="M111 140 l-8 8 l6 3 l-10 5 M111 140 l9 7 l-5 4 l8 5"/><path class="dfl" d="M96 124 l-10 -4 M126 124 l10 -4 M94 132 l-12 1 M128 132 l12 1"/>
+    ${tl(160,96,"치즐로 타격","start","wlb2")}`, "브레이커"),
+  crusher: () => asv(`<path class="eqarm2" d="M10 20 L106 40"/><rect class="eqbl" x="94" y="34" width="36" height="44" rx="4"/>
+    <path class="eqbl" d="M98 76 L86 128 L100 126 L110 80 Z"/><path class="eqbl" d="M124 76 L154 120 L142 128 L116 82 Z"/>
+    <path class="conc" d="M98 112 L132 106 L140 132 L104 138 Z"/><path class="rb" d="M100 120 l-14 -2 M136 116 l14 -6 M110 136 l-4 12" style="stroke-width:1.6"/>
+    ${tl(236,22,"물어서 눌러 부숨","end","wlb2")}${tl(120,154,"철근이 드러남","middle","wlb2")}`, "압쇄기"),
+  shear: () => asv(`<path class="eqarm2" d="M10 20 L106 40"/><rect class="trl" x="94" y="34" width="36" height="34" rx="4"/><circle class="nut" cx="112" cy="80" r="6"/>
+    <path class="rail" d="M106 72 L82 130 L96 128 L114 82 Z"/><path class="rail" d="M118 72 L150 124 L138 130 L110 82 Z"/>
+    <rect class="col" x="76" y="104" width="90" height="7"/><rect class="col" x="76" y="122" width="90" height="7"/><rect class="bweb" x="76" y="111" width="90" height="11"/>
+    ${tl(236,22,"가위 날로 절단","end","wlb2")}${tl(120,150,"H형강","middle","wlb2")}`, "절단기"),
+  grapple: () => asv(`<path class="eqarm2" d="M10 20 L106 40"/><rect class="trl" x="96" y="34" width="32" height="24" rx="4"/>
+    ${[[-1,0],[-1,10],[1,0],[1,10]].map(([s,o])=>`<path class="rail" d="M${112+s*(4+o/2)} 58 Q${112+s*(34+o)} 90 ${112+s*(12+o/2)} ${126+o/2}" style="fill:none;stroke:#4a5560;stroke-width:5;stroke-linecap:round"/>`).join("")}
+    <rect class="conc" x="92" y="104" width="40" height="18" rx="3"/>${tl(170,92,"집어서 옮김","start","wlb2")}`, "집게"),
+  auger: () => { let s = ""; for(let y=62;y<150;y+=10) s += `<path class="ln2" d="M100 ${y} L124 ${y+5}" style="stroke-width:2"/>`;
+    return asv(`<path class="eqarm2" d="M10 20 L106 34"/><rect class="trl" x="98" y="26" width="28" height="30" rx="4"/><rect class="rail" x="109" y="56" width="6" height="96"/>${s}
+    <rect class="conc" x="20" y="120" width="200" height="38" style="opacity:.5"/><line class="gnd" x1="20" y1="120" x2="220" y2="120"/>${tl(140,100,"돌려서 천공","start","wlb2")}`, "오거"); }
+};
+function equipBody(){
+  return `<p class="lead2">${esc(EQ.intro)}</p>
+  <div class="ctwo"><div class="panel">${excSvg()}</div><div class="panel"><h3>굴착기 부위 명칭</h3><table class="t xt"><tbody>${EQ.parts.map(p=>`<tr><td class="nw"><b>${esc(p[0])}</b><small class="mono">${esc(p[1])}</small></td><td class="txt">${esc(p[2])}</td></tr>`).join("")}</tbody></table></div></div>
+  <h3 class="subh">어태치먼트 — 끝에 다는 작업 장치</h3>
+  <div class="wgrid">${EQ.att.map(a=>`<div class="panel"><h3>${esc(a.n)} <span class="muted mono">${esc(a.en)}</span></h3><p class="alias">현장 용어 · <b>${esc(a.al)}</b></p>${ATT_SVG[a.id]()}<p style="margin:6px 0;font-size:14px">${esc(a.d)}</p><p class="muted" style="margin:0"><b>주로 쓰는 곳</b> ${esc(a.use)}</p></div>`).join("")}</div>
+  <h3 class="subh">브레이커(뿌레카) vs 압쇄기(크라샤)</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>구분</th><th style="min-width:220px">브레이커</th><th style="min-width:220px">압쇄기</th></tr></thead><tbody>${EQ.vs.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">${esc(EQ.vsNote)}</p>
+  <h3 class="subh">주요 건설기계</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>장비</th><th style="min-width:130px">현장 용어</th><th style="min-width:200px">용도</th><th style="min-width:150px">규격 표기</th><th style="min-width:200px">설계검토 포인트</th></tr></thead><tbody>${EQ.machines.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td><td class="txt">${esc(r[3])}</td><td class="txt">${esc(r[4])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="margin-top:6px">${esc(EQ.machNote)}</p>`;
+}
+/* 조적 */
+const mdef = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>`;
+function brickSvg(){
+  return xsv(mdef("mda") + `<path class="brk" d="M60 90 L210 90 L210 136 L60 136 Z"/><path class="brk2" d="M60 90 L100 66 L250 66 L210 90 Z"/><path class="brk3" d="M210 90 L250 66 L250 112 L210 136 Z"/>
+    <line class="xdim" x1="60" y1="150" x2="210" y2="150" marker-start="url(#mda)" marker-end="url(#mda)"/><text class="xdt halo" x="135" y="168" text-anchor="middle">190 길이</text>
+    <line class="xdim" x1="220" y1="140" x2="258" y2="116" marker-start="url(#mda)" marker-end="url(#mda)"/><text class="xdt halo" x="262" y="140">90 마구리</text>
+    <line class="xdim" x1="46" y1="90" x2="46" y2="136" marker-start="url(#mda)" marker-end="url(#mda)"/><text class="xdt halo" x="40" y="118" text-anchor="end">57</text>
+    <text class="lb2 halo" x="135" y="118" text-anchor="middle">길이면</text><text class="lb2 halo" x="230" y="44" text-anchor="middle">위·아래가 쌓는 면</text>`, "벽돌 표준형", "0 0 340 180");
+}
+function blockSvg(){
+  const holes = [0,1,2].map(i=>{ const x = 92 + i*58; return `<path class="bkh" d="M${x} 74 L${x+14} 64 L${x+50} 64 L${x+36} 74 Z"/>`; }).join("");
+  return xsv(mdef("mdb") + `<path class="bk" d="M60 80 L250 80 L250 172 L60 172 Z"/><path class="bk2" d="M60 80 L100 54 L290 54 L250 80 Z"/><path class="bk3" d="M250 80 L290 54 L290 146 L250 172 Z"/>${holes}
+    <line class="xdim" x1="60" y1="186" x2="250" y2="186" marker-start="url(#mdb)" marker-end="url(#mdb)"/><text class="xdt halo" x="155" y="204" text-anchor="middle">390</text>
+    <line class="xdim" x1="44" y1="80" x2="44" y2="172" marker-start="url(#mdb)" marker-end="url(#mdb)"/><text class="xdt halo" x="38" y="130" text-anchor="end">190</text>
+    <line class="xdim" x1="262" y1="180" x2="300" y2="154" marker-start="url(#mdb)" marker-end="url(#mdb)"/><text class="xdt halo" x="300" y="176">L (두께)</text><text class="xdt halo" x="300" y="194">100·150·190</text>
+    <text class="lb2 halo" x="190" y="40" text-anchor="middle">속빈 구멍 (보강 시 철근·그라우트)</text>`, "속빈 콘크리트 블록", "0 0 420 214");
+}
+function pieceSvg(){
+  const W = 76, H = 34, P = [[1,1],[.75,1],[.5,1],[.25,1],[1,.5],[.5,.5]];
+  return xsv(P.map(([a,b],i)=>{ const x = 14 + (i%3)*110, y = 14 + Math.floor(i/3)*74;
+    return `<rect class="brk0" x="${x}" y="${y}" width="${W}" height="${H}"/><rect class="brk" x="${x}" y="${y}" width="${W*a}" height="${H*b}"/><text class="lb halo" x="${x+W/2}" y="${y+H+18}" text-anchor="middle">${esc(MS.pieces[i]?.[0]||"")}</text>`; }).join(""), "벽돌 토막", "0 0 330 148");
+}
+function bondSvg(id){
+  const S = 46, Hd = 22, R = 15, cid = "bc" + id;
+  const row = (y, seq, off) => { let s = "", x = 20 - off, k = 0; while(x < 222){ const w = seq[k % seq.length]; s += `<rect class="${w===S?"brk2":"brkh"}" x="${x}" y="${y}" width="${w-2}" height="${R-2}"/>`; x += w; k++; } return s; };
+  let rows = "";
+  for(let r=0;r<6;r++){ const y = 8 + r*R;
+    if(id==="english") rows += r%2 ? `<rect class="brkh" x="20" y="${y}" width="9" height="${R-2}"/>` + row(y,[Hd],-11) : row(y,[S],0);
+    else if(id==="dutch") rows += r%2 ? row(y,[Hd],0) : `<rect class="brk2" x="20" y="${y}" width="32" height="${R-2}"/>` + row(y,[S],-34);
+    else if(id==="flemish") rows += row(y,[S,Hd], r%2 ? 34 : 0);
+    else rows += r===5 ? row(y,[Hd],0) : row(y,[S], r%2 ? 23 : 0);
+  }
+  return `<svg class="wsvg" viewBox="0 0 240 104" role="img" aria-label="쌓기법"><defs><clipPath id="${cid}"><rect x="20" y="0" width="200" height="104"/></clipPath></defs><g clip-path="url(#${cid})">${rows}</g><line class="ln2" x1="20" y1="4" x2="20" y2="100"/></svg>`;
+}
+function masBody(cur){
+  if(cur==="brick") return `<p class="lead2">${esc(MS.brickIntro)}</p>
+    <div class="ctwo"><div class="panel">${brickSvg()}</div><div class="panel"><h3>벽돌 토막 이름</h3>${pieceSvg()}<p class="muted" style="margin:4px 0 0">${MS.pieces.map(p=>`<b>${esc(p[0])}</b> ${esc(p[1])}`).join(" · ")}</p></div></div>
+    <h3 class="subh">벽돌 종류</h3>
+    <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>종류</th><th>규격</th><th>크기 (mm)</th><th style="min-width:260px">특징</th><th style="min-width:150px">쓰임</th></tr></thead><tbody>${MS.bricks.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="mono nw">${esc(r[1])}</td><td class="nw">${esc(r[2])}</td><td class="txt">${esc(r[3])}</td><td class="txt">${esc(r[4])}</td></tr>`).join("")}</tbody></table></div>
+    <h3 class="subh">벽 두께와 1 m²당 매수</h3>
+    <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>표기</th><th>벽 두께 (mm)</th><th>구성</th><th>매수 (장/m²)</th></tr></thead><tbody>${MS.thick.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="num">${r[1]}</td><td>${esc(r[2])}</td><td class="num"><b>${r[3]}</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="note">${esc(MS.thickNote)}</p>`;
+  if(cur==="block") return `<p class="lead2">${esc(MS.blockIntro)}</p>
+    <div class="panel">${blockSvg()}</div>
+    <div class="ctwo"><div><h3 class="subh">블록 모양</h3><div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>종류</th><th style="min-width:260px">쓰임</th></tr></thead><tbody>${MS.blockTypes.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b><small class="mono">${esc(r[1])}</small></td><td class="txt">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></div>
+    <div><h3 class="subh">압축강도 구분</h3><div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>종류</th><th>압축강도</th><th>쓰임</th></tr></thead><tbody>${MS.blockGrades.map(r=>`<tr><td class="nw"><b>${r[0]}</b></td><td class="nw">${r[1]}</td><td class="txt">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></div></div>
+    <p class="note">${esc(MS.blockNote)}</p>`;
+  if(cur==="bond") return `<p class="lead2">벽돌을 어떤 순서로 놓느냐에 따라 강도와 외관이 달라집니다. 진한 색이 마구리(짧은 면), 연한 색이 길이(긴 면)입니다.</p>
+    <div class="cgrid4">${MS.bonds.map(b=>`<div class="panel"><h3>${esc(b.n)} <span class="muted mono">${esc(b.en)}</span></h3>${bondSvg(b.id)}<p style="margin:6px 0 0;font-size:14px">${esc(b.d)}</p></div>`).join("")}</div>
+    <p class="note">${esc(MS.bondNote)}</p>`;
+  return `<div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th style="min-width:150px">항목</th><th style="min-width:380px">기준</th></tr></thead><tbody>${MS.rules.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">${esc(MS.ruleNote)}</p>`;
+}
+/* 칼라시트 마감 */
+function sfinSvg(){
+  const mk = (n,x,y) => `<circle class="sfn" cx="${x}" cy="${y}" r="11"/><text class="sfnt" x="${x}" y="${y+4}" text-anchor="middle">${n}</text>`;
+  let rib = ""; for(let x=270;x<520;x+=12) rib += `<line class="sfr" x1="${x}" y1="172" x2="${x}" y2="298"/>`;
+  let rr = ""; for(let i=1;i<22;i++){ const t = i/22; rr += `<line class="sfr" x1="${260+260*t}" y1="170" x2="${220+260*t}" y2="100"/>`; }
+  let sky = ""; for(let x=404;x<540;x+=5) sky += `<line class="sfr" x1="${x}" y1="276" x2="${x}" y2="290"/>`;
+  return `<svg class="jsvg wide xsvg" viewBox="0 0 640 350" role="img" aria-label="칼라시트 부위별 명칭">
+    <path class="sfw2" d="M260 300 L180 260 L180 130 L220 100 L260 170 Z"/>
+    <path class="sfw" d="M260 170 L520 170 L520 300 L260 300 Z"/>${rib}
+    <path class="sfroof" d="M260 170 L520 170 L480 100 L220 100 Z"/>${rr}
+    <line class="sftr" x1="220" y1="100" x2="480" y2="100"/><line class="sftr" x1="520" y1="170" x2="480" y2="100"/><line class="sftr" x1="260" y1="170" x2="220" y2="100"/><line class="sftr" x1="220" y1="100" x2="180" y2="130"/>
+    <line class="sftr" x1="260" y1="170" x2="520" y2="170"/><line class="sftr" x1="260" y1="170" x2="260" y2="300"/><line class="sftr" x1="520" y1="170" x2="520" y2="300"/>
+    <rect class="sfd" x="290" y="228" width="56" height="72"/><line class="ln2" x1="318" y1="228" x2="318" y2="300"/>
+    <path class="sfw" d="M140 300 L260 300 L260 210 L140 240 Z"/><path class="sfw2" d="M140 300 L60 260 L60 200 L140 240 Z"/><path class="sfroof" d="M140 240 L260 210 L180 170 L60 200 Z"/>
+    <line class="sftr" x1="260" y1="210" x2="180" y2="170"/><line class="sftr" x1="60" y1="200" x2="140" y2="240"/>
+    <rect class="sfd" x="160" y="252" width="44" height="26"/><path class="ln2" d="M175 252 v26 M190 252 v26 M160 265 h44"/><line class="sftr" x1="156" y1="250" x2="208" y2="250"/>
+    <path class="sfw" d="M400 320 L580 320 L580 260 L400 260 Z"/><path class="sfw2" d="M400 320 L360 300 L360 240 L400 260 Z"/><path class="sfroof" d="M400 260 L580 260 L540 240 L360 240 Z"/>
+    <line class="sftr" x1="360" y1="240" x2="540" y2="240"/><rect class="sfsk" x="404" y="276" width="160" height="14"/>${sky}
+    <line class="gnd" x1="20" y1="320" x2="630" y2="320" style="opacity:.4"/>`
+    + mk(1,350,100) + mk(2,505,128) + mk(3,400,138) + mk(4,460,206) + mk(5,300,170) + mk(6,520,214) + mk(6,260,268)
+    + mk(7,450,240) + mk(8,220,190) + mk(9,96,218) + mk(10,182,244) + mk(11,484,283) + `</svg>`;
+}
+function finishBody(){
+  return `<p class="lead2">${esc(SF.intro)}</p><div class="panel">${sfinSvg()}</div>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>번호</th><th style="min-width:180px">명칭</th><th>영문</th><th style="min-width:300px">하는 일</th></tr></thead><tbody>${SF.parts.map(r=>`<tr><td><span class="sfno">${r[0]}</span></td><td class="txt"><b>${esc(r[1])}</b></td><td class="mono nw">${esc(r[2])}</td><td class="txt">${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>
+  <h3 class="subh">알아두면 좋은 용어</h3>
+  <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>용어</th><th>영문</th><th style="min-width:320px">뜻</th></tr></thead><tbody>${SF.terms.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="mono nw">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">${esc(SF.note)}</p>`;
+}
+
 const ST_GROUPS = [
-  ["common","공통","설계법 · 하중 · 구조 시스템 · 용접 · 크레인 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["roof","지붕 환기"]]],
-  ["steel","철골조","접합부 상세 · 접합 방식 · 볼트 · 강재 규격",[["joints","접합부 상세"],["conn","접합 방식"],["bolts","볼트"],["grades","강재 규격"]]],
-  ["rc","철근콘크리트조","접합 · 콘크리트 강도 · 레미콘 · 철근 · 피복두께",[["rcconn","접합 방식"],["expo","콘크리트 강도"],["remicon","레미콘 · 거푸집"],["rebar","철근"],["cover","피복두께"]]]
+  ["common","공통","설계법 · 하중 · 용접 · 크레인 · 건설기구 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["equip","건설기구"],["roof","지붕 환기"]]],
+  ["steel","철골조","접합 · 볼트 · 강재 규격 · 마감(칼라시트)",[["joints","접합부 상세"],["conn","접합 방식"],["bolts","볼트"],["grades","강재 규격"],["finish","마감 (칼라시트)"]]],
+  ["rc","철근콘크리트조","접합 · 콘크리트 강도 · 레미콘 · 철근 · 피복두께",[["rcconn","접합 방식"],["expo","콘크리트 강도"],["remicon","레미콘 · 거푸집"],["rebar","철근"],["cover","피복두께"]]],
+  ["mas","조적조","벽돌 · 블록 · 쌓기법 · 설계·시공 기준",[["brick","벽돌"],["block","블록"],["bond","쌓기법"],["masrule","설계·시공 기준"]]]
 ];
 
 function renderStruct(){
@@ -1525,10 +1688,13 @@ function renderStruct(){
   } else if(cur==="remicon"){ body = remiconBody();
   } else if(cur==="rebar"){ body = rebarBody();
   } else if(cur==="cover"){ body = coverBody();
+  } else if(cur==="equip"){ body = equipBody();
+  } else if(cur==="finish"){ body = finishBody();
+  } else if(["brick","block","bond","masrule"].includes(cur)){ body = masBody(cur);
   } else {
     body = connBody();
   }
-  return `<div class="shead"><div><h2>설계기준</h2><p>구조설계의 기준과 상세 — 공통 사항, 철골조, 철근콘크리트조로 나눠 도식으로 정리했습니다.</p></div></div>
+  return `<div class="shead"><div><h2>설계기준</h2><p>구조설계의 기준과 상세 — 공통 사항, 철골조, 철근콘크리트조, 조적조로 나눠 도식으로 정리했습니다.</p></div></div>
   <div class="stgrp">${ST_GROUPS.map(g=>`<button class="${g===grp?"on":""}" data-go="struct" data-sub="${g[0]}"><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}</div>
   <div class="psub">${grp[3].map(([k,n])=>`<button class="${k===cur?"on":""}" data-go="struct" data-sub="${k}">${n}</button>`).join("")}</div>${body}`;
 }
