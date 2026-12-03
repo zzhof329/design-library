@@ -645,7 +645,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/links.js"></script>
 <script src="data/more6.js"></script>
 <script src="data/more7.js"></script>
-<script src="data/loads47.js"></script>
+<script src="data/loads48.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -1693,7 +1693,9 @@ function loadsBody(){
       <div class="panel"><h3>단주기 S_DS 기준</h3>${ldTbl(["S_DS","특등급","Ⅰ등급","Ⅱ등급"], sdc(E.sdcDS), "ldsdc")}</div>
       <div class="panel"><h3>1초주기 S_D1 기준</h3>${ldTbl(["S_D1","특등급","Ⅰ등급","Ⅱ등급"], sdc(E.sdcD1), "ldsdc")}</div>
     </div>
-    <p class="muted" style="margin-top:6px">두 표에서 나온 범주 중 더 엄한 쪽을 적용합니다.</p>
+    <p class="muted" style="margin-top:6px">두 표에서 나온 범주가 다르면 높은 쪽(엄한 쪽)으로 분류합니다.</p>
+    ${E.rules?`<h3 class="subh">증폭계수 적용 조건</h3><ul>${E.rules.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
+    ${E.perf?`<h3 class="subh">내진등급별 최소 성능목표</h3>${ldTbl(["내진등급","성능목표 (재현주기 · 성능수준)"], E.perf.map(r=>`<tr><td><b>${r[0]}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}`:""}
     <h3 class="subh">계산 예시 — 지진구역 Ⅰ, 지반 S4, 내진Ⅱ등급</h3>
     ${ldTbl(["항목","값"], E.example.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`))}
     <h3 class="subh">설계검토 포인트</h3><ul>${E.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
