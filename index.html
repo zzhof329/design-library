@@ -402,7 +402,16 @@ svg .halo{paint-order:stroke;stroke:var(--surface2);stroke-width:4px;stroke-line
 @media (max-width:820px){ .ctwo{grid-template-columns:1fr} }
 .lgrp h4{margin:14px 0 0;font-family:var(--f-display);font-size:14px;color:var(--sub)}
 .lgrp .links{margin-top:6px}
-.shsvg{width:150px;height:auto;display:block;margin:0 auto}
+.shsvg{width:270px;height:auto;display:block;margin:0 auto;overflow:visible}
+svg .shd{stroke:var(--sub);stroke-width:.8}
+svg .shk{stroke:var(--sub);stroke-width:1}
+svg .she{stroke:var(--sub);stroke-width:.6;stroke-dasharray:2 2;opacity:.8}
+svg .sht1,svg .sht2,svg .sht3{font:600 10px var(--f-body)}
+svg .sht1{fill:var(--ink)}
+svg .sht2{fill:var(--water)}
+svg .sht3{fill:var(--ok)}
+.shleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:13px;color:var(--sub)}
+.shleg b{font-weight:700}
 svg .shp{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
 .ctbl select{padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-family:var(--f-mono);font-size:13.5px}
 svg .wlb{fill:var(--ink);font:600 11.5px var(--f-body)}
@@ -687,6 +696,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/mas49.js"></script>
 <script src="data/fix53.js"></script>
 <script src="data/fix54.js"></script>
+<script src="data/fix55.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -2123,18 +2133,36 @@ const SH = window.SHEETS || [];
 const SHEET_DEF = [{p:"V-115", t:"0.5", A:"27.88"}, {p:"V-115", t:"0.8", A:"42.56"}, {p:"C-76", t:"0.5", A:"100"}];
 function srows(){ if(!Array.isArray(S.cr.sheet)) S.cr.sheet = SHEET_DEF.map(x=>({...x})); if(!S.cr.sheet.length) S.cr.sheet.push({p:"V-115", t:"0.5", A:""}); return S.cr.sheet; }
 function sheetSvg(p){
-  const W = 150, x0 = 5, y0 = 8, H = Math.max(6, Math.min(26, p.depth/168*26 + 6)), n = p.ribs, pitch = W/Math.max(n,1);
-  let d = `M${x0} ${y0+H}`;
-  if(/^C/.test(p.n)){ for(let i=0;i<n;i++){ const a = x0 + i*pitch; d += ` Q${a+pitch/4} ${y0} ${a+pitch/2} ${y0+H/2} T${a+pitch} ${y0+H}`; } }
-  else { for(let i=0;i<n;i++){ const a = x0 + i*pitch, tw = pitch*(p.depth>100?0.18:0.3), bw = pitch*(p.depth>100?0.35:0.5); d += ` L${a+(pitch-bw)/2} ${y0+H} L${a+(pitch-tw)/2} ${y0} L${a+(pitch+tw)/2} ${y0} L${a+(pitch+bw)/2} ${y0+H} L${a+pitch} ${y0+H}`; } }
-  return `<svg class="shsvg" viewBox="0 0 160 ${y0+H+6}"><path class="shp" d="${d}"/></svg>`;
+  const VW = 330, L = 10, R = 46, s = (VW-L-R)/p.prod, H = Math.round(8 + p.depth/168*26), y0 = 36, yb = y0 + H;
+  const multi = p.ribs > 1, span = multi ? p.pitch*(p.ribs-1) : p.eff, off = L + (p.prod-span)/2*s;
+  const cs = multi ? Array.from({length:p.ribs}, (_,i)=>off + i*p.pitch*s) : [off, off + span*s];
+  const pw = (multi ? p.pitch : p.eff)*s, xr = VW - R, f = v => Math.round(v*10)/10;
+  let d = "";
+  if(/^C/.test(p.n)){
+    for(let x = L; x <= xr; x += 1){ const y = y0 + H/2*(1 - Math.cos(2*Math.PI*(x-off)/pw)); d += (d ? " L" : "M") + f(x) + " " + f(y); }
+  } else {
+    const deep = p.depth > 100, tw = pw*(deep ? 0.1 : 0.28), bw = pw*(deep ? 0.46 : 0.56), cl = x => Math.max(L, Math.min(xr, x));
+    d = `M${L} ${yb}`;
+    cs.forEach(c => { d += ` L${f(cl(c-bw/2))} ${yb} L${f(cl(c-tw/2))} ${y0} L${f(cl(c+tw/2))} ${y0} L${f(cl(c+bw/2))} ${yb}`; });
+    d += ` L${xr} ${yb}`;
+  }
+  const tick = (x,y) => `<path class="shk" d="M${f(x-2.5)} ${f(y+2.5)} L${f(x+2.5)} ${f(y-2.5)}"/>`;
+  const hdim = (xa, xb, y, t, cls) => `<line class="shd" x1="${f(xa)}" y1="${y}" x2="${f(xb)}" y2="${y}"/>${tick(xa,y)}${tick(xb,y)}<text class="${cls}" x="${f((xa+xb)/2)}" y="${y-3}" text-anchor="middle">${t}</text>`;
+  const ext = (x, ya) => `<line class="she" x1="${f(x)}" y1="${ya}" x2="${f(x)}" y2="${y0-1}"/>`;
+  const mid = (cs[0] + cs[cs.length-1])/2, ea = mid - p.eff*s/2, eb = mid + p.eff*s/2;
+  let g = ext(ea, 8) + ext(eb, 8) + hdim(ea, eb, 12, `유효폭 ${p.eff}`, "sht1");
+  if(multi) g += ext(cs[0], 26) + ext(cs[1], 26) + hdim(cs[0], cs[1], 28, p.pitch, "sht2");
+  const xd = xr + 9;
+  g += `<line class="she" x1="${f(cs[cs.length-1])}" y1="${y0}" x2="${xd+3}" y2="${y0}"/><line class="she" x1="${xr}" y1="${yb}" x2="${xd+3}" y2="${yb}"/>`;
+  g += `<line class="shd" x1="${xd}" y1="${y0}" x2="${xd}" y2="${yb}"/>${tick(xd,y0)}${tick(xd,yb)}<text class="sht3" x="${xd+5}" y="${f((y0+yb)/2+3.5)}">${p.depth}</text>`;
+  return `<svg class="shsvg" viewBox="0 0 ${VW} ${yb+5}" role="img" aria-label="${p.n} 단면: 유효폭 ${p.eff}, 골간격 ${p.pitch}, 골깊이 ${p.depth} mm">${g}<path class="shp" d="${d}"/></svg>`;
 }
 function sheetBody(){
   return `<p class="muted" style="margin:12px 0 0">파형과 두께를 고르고 면적을 넣으면 지붕·벽 강판 무게를 계산합니다.</p>
   <div class="tbl-wrap ctbl"><table class="t"><thead><tr><th>파형</th><th>두께<small>mm</small></th><th class="in">면적<small>m²</small></th><th class="sep">M당 중량<small>kg/m</small></th><th>M2당 소요량<small>m/m²</small></th><th>단중<small>kg/m²</small></th><th class="sep">중량<small>kg</small></th><th></th></tr></thead>
   <tbody id="sbody"></tbody><tfoot><tr><td colspan="6" style="text-align:right;font-family:var(--f-body)">합계</td><td class="num tot" id="stot"></td><td></td></tr></tfoot></table></div>
   <div class="tools"><button class="btn" id="sadd">+ 줄 추가</button><button class="btn" id="sreset">예시로 되돌리기</button><button class="btn" id="sclear">모두 지우기</button></div>
-  <div class="panel"><h3>파형별 제원</h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>파형</th><th>단면</th><th>평판폭</th><th>제품폭</th><th>유효폭</th><th>골간격</th><th>골깊이</th><th>골의 수</th><th>M2당 소요량</th></tr></thead><tbody>${SH.map(p=>`<tr><td class="mono"><b>${esc(p.n)}</b></td><td>${sheetSvg(p)}</td><td class="num">${p.flat}</td><td class="num">${p.prod}</td><td class="num">${p.eff}</td><td class="num">${p.pitch}</td><td class="num">${p.depth}</td><td class="num">${p.ribs}</td><td class="num">${fmt(1000/p.eff,3)}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="margin:6px 0 0">치수 단위 mm. 제조사 카탈로그 기준 — 제품마다 다를 수 있습니다.</p></div>
+  <div class="panel"><h3>파형별 제원</h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>파형</th><th>단면</th><th>평판폭</th><th>제품폭</th><th>유효폭</th><th>골간격</th><th>골깊이</th><th>골의 수</th><th>M2당 소요량</th></tr></thead><tbody>${SH.map(p=>`<tr><td class="mono"><b>${esc(p.n)}</b></td><td>${sheetSvg(p)}</td><td class="num">${p.flat}</td><td class="num">${p.prod}</td><td class="num">${p.eff}</td><td class="num">${p.pitch}</td><td class="num">${p.depth}</td><td class="num">${p.ribs}</td><td class="num">${fmt(1000/p.eff,3)}</td></tr>`).join("")}</tbody></table></div><p class="shleg"><span>단면도 치수선 — <b style="color:var(--ink)">위: 유효폭</b></span><span><b style="color:var(--water)">가운데: 골간격</b> (골 꼭대기 중심 사이)</span><span><b style="color:var(--ok)">오른쪽: 골깊이</b></span><span>가로는 제품폭 비례, 높이는 보기 쉽게 키움</span></p><p class="muted" style="margin:6px 0 0">치수 단위 mm. 제조사 카탈로그 기준 — 제품마다 다를 수 있습니다.</p></div>
   <div class="panel"><h3>계산 방법</h3><ul>${(window.SHEET_NOTES||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`;
 }
 function fillSheet(){
@@ -2276,7 +2304,7 @@ const U_DEF = [{p:"wd", m:"0", l:"0.032", d:"125", u:"0.32"}, {p:"wi", m:"0", l:
 function urows(){ if(!Array.isArray(S.cr.uval)) S.cr.uval = U_DEF.map(x=>({...x})); if(!S.cr.uval.length) S.cr.uval.push({p:"wd", m:"0", l:"", d:"", u:""}); return S.cr.uval; }
 function uvalBody(){
   return `<p class="muted" style="margin:12px 0 0">부위와 단열재를 고르고 두께를 넣으면 열관류율을 계산하고, 기준을 만족하는 최소 두께를 알려줍니다.</p>
-  <p class="note" style="margin-top:8px">기준 U는 <a href="https://www.law.go.kr/행정규칙/건축물의에너지절약설계기준" target="_blank" rel="noopener">건축물의 에너지절약설계기준 [별표1] 지역별 건축물 부위의 열관류율표 ↗</a>에서 지역(중부1·중부2·남부·제주)·부위·용도에 맞는 값을 확인해 입력하세요.</p>
+  <p class="note" style="margin-top:8px">기준 U는 <a href="https://www.law.go.kr/LSW/admRulBylInfoPLinkR.do?bylSeq=3266313&amp;admRulSeq=2100000282390" target="_blank" rel="noopener">건축물의 에너지절약설계기준 [별표1] 지역별 건축물 부위의 열관류율표 ↗</a>에서 지역(중부1·중부2·남부·제주)·부위·용도에 맞는 값을 확인해 입력하세요.</p>
   <div class="tbl-wrap ctbl wide"><table class="t"><thead><tr><th>부위</th><th>단열재</th><th class="in">열전도율<small>W/mK</small></th><th class="in">두께<small>mm</small></th><th class="in">기준 U<small>W/m²K</small></th><th class="sep">열저항 R<small>m²K/W</small></th><th>열관류율 U<small>W/m²K</small></th><th>판정</th><th>필요 최소 두께<small>mm</small></th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
   <div class="tools"><button class="btn" id="uadd">+ 줄 추가</button><button class="btn" id="ureset">예시로 되돌리기</button><button class="btn" id="uclear">모두 지우기</button></div>
   <div class="panel"><h3>부위별 표면 열전달저항 (m²K/W)</h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>부위</th><th>실내측</th><th>실외측</th></tr></thead><tbody>${UP.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${p.ri}</td><td class="num">${p.ro}</td></tr>`).join("")}</tbody></table></div></div>
