@@ -697,6 +697,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/fix53.js"></script>
 <script src="data/fix54.js"></script>
 <script src="data/fix55.js"></script>
+<script src="data/fix56.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -2304,7 +2305,7 @@ const U_DEF = [{p:"wd", m:"0", l:"0.032", d:"125", u:"0.32"}, {p:"wi", m:"0", l:
 function urows(){ if(!Array.isArray(S.cr.uval)) S.cr.uval = U_DEF.map(x=>({...x})); if(!S.cr.uval.length) S.cr.uval.push({p:"wd", m:"0", l:"", d:"", u:""}); return S.cr.uval; }
 function uvalBody(){
   return `<p class="muted" style="margin:12px 0 0">부위와 단열재를 고르고 두께를 넣으면 열관류율을 계산하고, 기준을 만족하는 최소 두께를 알려줍니다.</p>
-  <p class="note" style="margin-top:8px">기준 U는 <a href="https://www.law.go.kr/LSW/admRulBylInfoPLinkR.do?bylSeq=3266313&amp;admRulSeq=2100000282390" target="_blank" rel="noopener">건축물의 에너지절약설계기준 [별표1] 지역별 건축물 부위의 열관류율표 ↗</a>에서 지역(중부1·중부2·남부·제주)·부위·용도에 맞는 값을 확인해 입력하세요.</p>
+  <p class="note" style="margin-top:8px">기준 U는 <a href="https://www.law.go.kr/LSW/admRulBylInfoPLinkR.do?admRulNm=%EA%B1%B4%EC%B6%95%EB%AC%BC%EC%9D%98%EC%97%90%EB%84%88%EC%A7%80%EC%A0%88%EC%95%BD%EC%84%A4%EA%B3%84%EA%B8%B0%EC%A4%80&amp;bylBrNo=00&amp;bylCls=BE&amp;bylNo=0001" target="_blank" rel="noopener">건축물의 에너지절약설계기준 [별표1] 지역별 건축물 부위의 열관류율표 ↗</a>에서 지역(중부1·중부2·남부·제주)·부위·용도에 맞는 값을 확인해 입력하세요.</p>
   <div class="tbl-wrap ctbl wide"><table class="t"><thead><tr><th>부위</th><th>단열재</th><th class="in">열전도율<small>W/mK</small></th><th class="in">두께<small>mm</small></th><th class="in">기준 U<small>W/m²K</small></th><th class="sep">열저항 R<small>m²K/W</small></th><th>열관류율 U<small>W/m²K</small></th><th>판정</th><th>필요 최소 두께<small>mm</small></th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
   <div class="tools"><button class="btn" id="uadd">+ 줄 추가</button><button class="btn" id="ureset">예시로 되돌리기</button><button class="btn" id="uclear">모두 지우기</button></div>
   <div class="panel"><h3>부위별 표면 열전달저항 (m²K/W)</h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>부위</th><th>실내측</th><th>실외측</th></tr></thead><tbody>${UP.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${p.ri}</td><td class="num">${p.ro}</td></tr>`).join("")}</tbody></table></div></div>
