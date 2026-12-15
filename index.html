@@ -268,6 +268,7 @@ svg .eqbl{fill:#3d63b8;stroke:#1f3b7a;stroke-width:1.2}
 svg .brk{fill:#c4643e;stroke:#7a3418;stroke-width:1}
 svg .brk2{fill:#d98a68;stroke:#7a3418;stroke-width:1}
 svg .brk3{fill:#9c4a2a;stroke:#5e2a14;stroke-width:1}
+.thsvg{width:170px;height:auto;display:block;margin:0 auto}.thcell{padding:4px 8px!important}.thleg{margin:6px 0 0;font-size:13px}.thsw{display:inline-block;width:14px;height:10px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #7a3418}.thsw.thl{background:#d98a68}.thsw.thh{background:#7a3418}
 svg .brkh{fill:#7a3418;stroke:#4a1e0c;stroke-width:1}
 svg .brk0{fill:none;stroke:var(--sub);stroke-width:1;stroke-dasharray:3 2}
 svg .bk{fill:#b9bdc2;stroke:var(--ink);stroke-width:1.2}
@@ -698,6 +699,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/fix54.js"></script>
 <script src="data/fix55.js"></script>
 <script src="data/fix56.js"></script>
+<script src="data/fix57.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -1651,13 +1653,26 @@ function bondSvg(id){
   }
   return `<svg class="wsvg" viewBox="0 0 240 104" role="img" aria-label="쌓기법"><defs><clipPath id="${cid}"><rect x="20" y="0" width="200" height="104"/></clipPath></defs><g clip-path="url(#${cid})">${rows}</g><line class="ln2" x1="20" y1="4" x2="20" y2="100"/></svg>`;
 }
-function masBody(cur){
-  if(cur==="brick") return `<p class="lead2">${esc(MS.brickIntro)}</p>
+function thkSvg(code, i){
+  const lay = {"0.5B":[["S",0,0]],"1.0B":[["H",0,0]],"1.5B":[["H",0,0],["S",200,100]],"2.0B":[["H",0,0],["H",200,50]]}[code];
+  if(!lay) return "";
+  const s = 0.17, L = 590, X0 = 8, VH = 76;
+  const T = Math.max(...lay.map(([k,y]) => y + (k==="S" ? 90 : 190)));
+  const Y0 = (VH - T*s) / 2;
+  let r = "";
+  for(const [k,y,off] of lay){ const w = k==="S" ? 190 : 90, d = k==="S" ? 90 : 190;
+    for(let x=-off; x<L; x+=w+10){ const a = Math.max(x,0), b = Math.min(x+w,L);
+      if(b-a > 2) r += `<rect class="${k==="S"?"brk2":"brkh"}" x="${(X0+a*s).toFixed(1)}" y="${(Y0+y*s).toFixed(1)}" width="${((b-a)*s).toFixed(1)}" height="${(d*s).toFixed(1)}"/>`; } }
+  const dx = X0 + L*s + 10, y1 = Y0, y2 = Y0 + T*s, id = "mdt" + i;
+  return `<svg class="thsvg" viewBox="0 0 170 ${VH}" role="img" aria-label="${code} 한 켜 평면">${mdef(id)}${r}<line class="xdim" x1="${dx}" y1="${y1.toFixed(1)}" x2="${dx}" y2="${y2.toFixed(1)}" marker-start="url(#${id})" marker-end="url(#${id})"/><text class="xdt halo" x="${dx+6}" y="${((y1+y2)/2+4).toFixed(1)}">${T}</text></svg>`;
+}
+function masBody(cur){  if(cur==="brick") return `<p class="lead2">${esc(MS.brickIntro)}</p>
     <div class="ctwo"><div class="panel">${brickSvg()}</div><div class="panel"><h3>벽돌 토막 이름</h3>${pieceSvg()}<p class="muted" style="margin:4px 0 0">${MS.pieces.map(p=>`<b>${esc(p[0])}</b> ${esc(p[1])}`).join(" · ")}</p></div></div>
     <h3 class="subh">벽돌 종류</h3>
     <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>종류</th><th>규격</th><th>크기 (mm)</th><th style="min-width:260px">특징</th><th style="min-width:150px">쓰임</th></tr></thead><tbody>${MS.bricks.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="mono nw">${esc(r[1])}</td><td class="nw">${esc(r[2])}</td><td class="txt">${esc(r[3])}</td><td class="txt">${esc(r[4])}</td></tr>`).join("")}</tbody></table></div>
     <h3 class="subh">벽 두께와 1 m²당 매수</h3>
-    <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>표기</th><th>벽 두께 (mm)</th><th>구성</th><th>매수 (장/m²)</th></tr></thead><tbody>${MS.thick.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="num">${r[1]}</td><td>${esc(r[2])}</td><td class="num"><b>${r[3]}</b></td></tr>`).join("")}</tbody></table></div>
+    <div class="tbl-wrap wide"><table class="t ctr"><thead><tr><th>표기</th><th>벽 두께 (mm)</th><th>구성</th><th>매수 (장/m²)</th><th>평면 도식 (위에서 본 한 켜)</th></tr></thead><tbody>${MS.thick.map((r,i)=>`<tr><td class="mono"><b>${r[0]}</b></td><td class="num">${r[1]}</td><td>${esc(r[2])}</td><td class="num"><b>${r[3]}</b></td><td class="thcell">${thkSvg(r[0],i)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="muted thleg"><span class="thsw thl"></span>길이 방향 벽돌 <span class="thsw thh"></span>마구리 방향 벽돌 · 모든 행을 같은 축척으로 그렸고, 오른쪽 숫자는 줄눈 10 mm를 포함한 벽 두께(mm)입니다.</p>
     <p class="note">${esc(MS.thickNote)}</p>`;
   if(cur==="block") return `<p class="lead2">${esc(MS.blockIntro)}</p>
     <div class="panel">${blockSvg()}</div>
