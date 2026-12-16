@@ -269,6 +269,7 @@ svg .brk{fill:#c4643e;stroke:#7a3418;stroke-width:1}
 svg .brk2{fill:#d98a68;stroke:#7a3418;stroke-width:1}
 svg .brk3{fill:#9c4a2a;stroke:#5e2a14;stroke-width:1}
 .thsvg{width:170px;height:auto;display:block;margin:0 auto}.thcell{padding:4px 8px!important}.thleg{margin:6px 0 0;font-size:13px}.thsw{display:inline-block;width:14px;height:10px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #7a3418}.thsw.thl{background:#d98a68}.thsw.thh{background:#7a3418}
+.uex{border:1px solid var(--line,#d5dbe1);border-radius:8px;padding:12px 14px;margin:4px 0 10px;background:var(--accent-soft)}.uxh{font-weight:700;margin-bottom:8px;font-size:14px}.uxg{display:grid;grid-template-columns:max-content 1fr;column-gap:10px;row-gap:3px;font:14px/1.6 var(--f-mono);overflow-x:auto}.uxl{font-weight:700;white-space:nowrap}.uxr{white-space:normal;overflow-wrap:anywhere}@media (max-width:600px){.uxg{font-size:12.5px;column-gap:6px}}.uxi{color:#c0392b}.uxo{color:#2f6fa8}.uxn{margin:10px 0 0;font-size:13px;color:var(--muted,#667)}.h3lk{font-size:13px;font-weight:600;margin-left:8px}
 svg .brkh{fill:#7a3418;stroke:#4a1e0c;stroke-width:1}
 svg .brk0{fill:none;stroke:var(--sub);stroke-width:1;stroke-dasharray:3 2}
 svg .bk{fill:#b9bdc2;stroke:var(--ink);stroke-width:1.2}
@@ -700,6 +701,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/fix55.js"></script>
 <script src="data/fix56.js"></script>
 <script src="data/fix57.js"></script>
+<script src="data/fix58.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -2323,8 +2325,32 @@ function uvalBody(){
   <p class="note" style="margin-top:8px">기준 U는 <a href="https://www.law.go.kr/LSW/admRulBylInfoPLinkR.do?admRulNm=%EA%B1%B4%EC%B6%95%EB%AC%BC%EC%9D%98%EC%97%90%EB%84%88%EC%A7%80%EC%A0%88%EC%95%BD%EC%84%A4%EA%B3%84%EA%B8%B0%EC%A4%80&amp;bylBrNo=00&amp;bylCls=BE&amp;bylNo=0001" target="_blank" rel="noopener">건축물의 에너지절약설계기준 [별표1] 지역별 건축물 부위의 열관류율표 ↗</a>에서 지역(중부1·중부2·남부·제주)·부위·용도에 맞는 값을 확인해 입력하세요.</p>
   <div class="tbl-wrap ctbl wide"><table class="t"><thead><tr><th>부위</th><th>단열재</th><th class="in">열전도율<small>W/mK</small></th><th class="in">두께<small>mm</small></th><th class="in">기준 U<small>W/m²K</small></th><th class="sep">열저항 R<small>m²K/W</small></th><th>열관류율 U<small>W/m²K</small></th><th>판정</th><th>필요 최소 두께<small>mm</small></th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
   <div class="tools"><button class="btn" id="uadd">+ 줄 추가</button><button class="btn" id="ureset">예시로 되돌리기</button><button class="btn" id="uclear">모두 지우기</button></div>
-  <div class="panel"><h3>부위별 표면 열전달저항 (m²K/W)</h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>부위</th><th>실내측</th><th>실외측</th></tr></thead><tbody>${UP.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${p.ri}</td><td class="num">${p.ro}</td></tr>`).join("")}</tbody></table></div></div>
-  <div class="panel"><h3>계산 방법</h3><ul>${(window.UNOTES||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>${calcLinks("uval")}`;
+  <div class="panel"><h3>계산 방법</h3>${uvalExample()}<ul>${(window.UNOTES||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>
+  <div class="panel"><h3>부위별 표면 열전달저항 (m²K/W) <a class="h3lk" href="${U_B5}" target="_blank" rel="noopener">별표5 원문 ↗</a></h3><div class="tbl-wrap wide" style="margin-top:6px"><table class="t ctr"><thead><tr><th>부위</th><th>실내측</th><th>실외측</th></tr></thead><tbody>${UP.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${p.ri}</td><td class="num">${p.ro}</td></tr>`).join("")}</tbody></table></div></div>${calcLinks("uval")}`;
+}
+const U_B5 = "https://www.law.go.kr/LSW/admRulBylInfoPLinkR.do?admRulNm=%EA%B1%B4%EC%B6%95%EB%AC%BC%EC%9D%98%EC%97%90%EB%84%88%EC%A7%80%EC%A0%88%EC%95%BD%EC%84%A4%EA%B3%84%EA%B8%B0%EC%A4%80&amp;bylBrNo=00&amp;bylCls=BE&amp;bylNo=0005";
+function uvalExample(){
+  const p = UP.find(x=>x.id==="wd") || {ri:0.11, ro:0.043}, l = 0.032, d = 125, u = 0.32;
+  const ri = p.ri, ro = p.ro, m = d/1000, mid = m/l, R = ri + mid + ro, U = 1/R;
+  const k = 1/u - ri - ro, need = l*k, needMm = Math.ceil(need*1000);
+  const f = (v,n) => v.toFixed(n), ok = U <= u;
+  const ln = (a,b) => `<div class="uxl">${a}</div><div class="uxr">${b}</div>`;
+  const vi = `<b class="uxi">${ri}</b>`, vo = `<b class="uxo">${ro}</b>`;
+  return `<div class="uex"><div class="uxh">〈산출 근거〉 예시 — 외벽(외기에 직접) · 그라스울 열전도율 ${l} W/mK · 두께 ${d} mm · 기준 U ${u} W/m²K</div>
+   <div class="uxg">
+    ${ln("열관류율 U", "= 1 / 열저항 R")}
+    ${ln("", "= 1 / (실내표면 열저항 + 두께(m) / 열전도율 + 실외표면 열저항)")}
+    ${ln("", `= 1 / (${vi} + ${f(m,3)} / ${l} + ${vo})`)}
+    ${ln("", `= 1 / (${ri} + ${f(mid,3)} + ${ro}) = 1 / ${f(R,3)}`)}
+    ${ln("", `= <b>${f(U,3)} W/m²K</b> ${ok ? "≤" : ">"} 기준 ${u} → <span class="${ok?"okb":"ngb"}">${ok?"만족":"부족"}</span>`)}
+   </div>
+   <div class="uxg" style="margin-top:10px">
+    ${ln("필요 최소 두께", "= 열전도율 × (1 / 기준 U − 실내표면 열저항 − 실외표면 열저항)")}
+    ${ln("", `= ${l} × (1 / ${u} − ${vi} − ${vo})`)}
+    ${ln("", `= ${l} × (${f(1/u,3)} − ${ri} − ${ro}) = ${l} × ${f(k,3)}`)}
+    ${ln("", `= ${f(need,4)} m → <b>${needMm} mm</b> (mm 단위 올림)`)}
+   </div>
+   <p class="uxn"><b class="uxi">실내</b>·<b class="uxo">실외</b> 표면 열전달저항은 아래 별표5 표의 '외벽 — 외기에 직접' 값입니다. 계산시트 첫 줄과 같은 조건이라 결과(${f(U,3)} · ${needMm} mm)를 표에서 바로 비교할 수 있습니다.</p></div>`;
 }
 function fillU(){
   const body = $("#ubody"); if(!body) return;
