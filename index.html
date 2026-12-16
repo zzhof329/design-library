@@ -270,6 +270,7 @@ svg .brk2{fill:#d98a68;stroke:#7a3418;stroke-width:1}
 svg .brk3{fill:#9c4a2a;stroke:#5e2a14;stroke-width:1}
 .thsvg{width:170px;height:auto;display:block;margin:0 auto}.thcell{padding:4px 8px!important}.thleg{margin:6px 0 0;font-size:13px}.thsw{display:inline-block;width:14px;height:10px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #7a3418}.thsw.thl{background:#d98a68}.thsw.thh{background:#7a3418}
 .uex{border:1px solid var(--line,#d5dbe1);border-radius:8px;padding:12px 14px;margin:4px 0 10px;background:var(--accent-soft)}.uxh{font-weight:700;margin-bottom:8px;font-size:14px}.uxg{display:grid;grid-template-columns:max-content 1fr;column-gap:10px;row-gap:3px;font:14px/1.6 var(--f-mono);overflow-x:auto}.uxl{font-weight:700;white-space:nowrap}.uxr{white-space:normal;overflow-wrap:anywhere}@media (max-width:600px){.uxg{font-size:12.5px;column-gap:6px}}.uxi{color:#c0392b}.uxo{color:#2f6fa8}.uxn{margin:10px 0 0;font-size:13px;color:var(--muted,#667)}.h3lk{font-size:13px;font-weight:600;margin-left:8px}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px;margin-top:6px}.cof{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}.cof span small{font-weight:400;color:var(--sub);font-size:11.5px}.cof input[type=text],.cof select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--f-mono);font-size:14px;width:100%;box-sizing:border-box}.cof input[type=text]{text-align:right}.cof input:focus,.cof select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}.coh{color:var(--sub);font-weight:400;font-size:12px;text-align:right;min-height:14px}.cochk{font-weight:400;font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:center}.cot td.con{min-width:120px;max-width:170px;white-space:normal;text-align:left}.cot td.cof2{font-size:12.5px;color:var(--sub);min-width:140px;max-width:230px;white-space:normal;text-align:left}.cot td.cox{font-size:12.5px;white-space:nowrap;text-align:left}.cot td.in input.ovr{border-color:#e08a00;background:#fff6e5}.cos{width:auto;min-width:min(100%,460px)}.cos td small{display:block;color:var(--sub);font-size:11.5px;font-weight:400}.cos tr.sub td{font-weight:700;border-top:1px solid var(--line)}.cos tr.tot td{font-weight:700;color:var(--accent);font-size:16px;border-top:2px solid var(--line)}
 svg .brkh{fill:#7a3418;stroke:#4a1e0c;stroke-width:1}
 svg .brk0{fill:none;stroke:var(--sub);stroke-width:1;stroke-dasharray:3 2}
 svg .bk{fill:#b9bdc2;stroke:var(--ink);stroke-width:1.2}
@@ -702,6 +703,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--sub);border-top:1px solid va
 <script src="data/fix56.js"></script>
 <script src="data/fix57.js"></script>
 <script src="data/fix58.js"></script>
+<script src="data/cost.js"></script>
 <script src="data/sheet.js"></script>
 <script>
 "use strict";
@@ -853,7 +855,7 @@ const TABS = [
   {id:"codes", n:"관련 사이트"}
 ];
 const S = { tab:"home", dj:"H", ff:{}, wt:"", sel:null, len:1, qty:1, extra:true, ab:"", abq:"", pr:PROC[0]?.id, prab:null, gr:0, cc:"bh", st:"methods", cadq:"", al:"", cs:"weight", ws:"types", crs:"cmp", tl:"cad" };
-const CALC_SECS = [["weight","단중 계산","형강·강판·앵커볼트 무게"],["sheet","칼라시트 단중","지붕·벽 골판 (파형·두께)"],["labor","노무 할증 계산","연장·야간·휴일 노무 할증"],["uval","단열재 두께","열관류율·필요 두께"],["sewer","오수량","오수·배수량, 정화조 검토"],["interp","직선보간","표 값 사이 중간 값"]];   // 나중에 할증 계산·단열재 두께 계산 등을 여기에 추가
+const CALC_SECS = [["weight","단중 계산","형강·강판·앵커볼트 무게"],["sheet","칼라시트 단중","지붕·벽 골판 (파형·두께)"],["labor","노무 할증 계산","연장·야간·휴일 노무 할증"],["uval","단열재 두께","열관류율·필요 두께"],["sewer","오수량","오수·배수량, 정화조 검토"],["interp","직선보간","표 값 사이 중간 값"],["cost","공사제경비","원가계산 제경비·보험료"]];   // 나중에 할증 계산·단열재 두께 계산 등을 여기에 추가
 function readHash(){
   const h = decodeURIComponent(location.hash.slice(1)); let [t, a, b] = h.split("/");
   if(t==="cad"){ t = "tools"; a = "cad"; }                               // 예전 주소 호환
@@ -1329,6 +1331,7 @@ function renderCalc(){
   if(S.cs==="uval") return calcHead() + uvalBody();
   if(S.cs==="sewer") return calcHead() + sewerBody();
   if(S.cs==="interp") return calcHead() + interpBody();
+  if(S.cs==="cost") return calcHead() + costBody();
   const c = curC();
   return `${calcHead()}
   <p class="muted" style="margin:12px 0 0">단중표에 없는 규격은 치수를 넣어 계산합니다. 표 칸에 바로 입력하세요 (강재 비중 7.85).</p>
@@ -2427,8 +2430,126 @@ document.addEventListener("click", e => {
   const wd = e.target.closest("[data-wdel]"); if(wd){ wrows().splice(+wd.dataset.wdel,1); saveCalc(); fillSewer(); return; }
 });
 
-/* ═════════ 계산: 직선보간 ═════════ */
-const IP_DEF = {x1:"3", y1:"12", x2:"6", y2:"16", x:"4", rm:"up", rd:"1",
+/* ═════════ 계산: 공사제경비 ═════════ */
+const CR = window.COSTR || {};
+const CO_DEF = {m:"500,000,000", g:"0", l:"300,000,000", e:"100,000,000", kd:"cb", p:"12", sa:"bld", hm:"", eg:"7", ev:"bld", mg:"g-bld", ov:{}};
+function co(){ if(!S.cr.cost || typeof S.cr.cost!=="object") S.cr.cost = JSON.parse(JSON.stringify(CO_DEF)); if(!S.cr.cost.ov || typeof S.cr.cost.ov!=="object") S.cr.cost.ov = {}; return S.cr.cost; }
+const won = v => v==null || !isFinite(v) ? "−" : Math.floor(v).toLocaleString("ko-KR");
+const cn = v => num(v) || 0;
+const pcs = v => (+(+v).toFixed(4)).toString();
+const eok = v => v >= 1e8 ? `${(+(v/1e8).toFixed(2)).toLocaleString("ko-KR")}억 원` : v >= 1e4 ? `${(+(v/1e4).toFixed(1)).toLocaleString("ko-KR")}만 원` : `${won(v)} 원`;
+const ctier = (T, x) => T.find(t => x < t[0]) || T[T.length-1];
+const CO_ROWS = [
+  ["ind","간접노무비","직접노무비 × 율"],
+  ["acc","산재보험료","노무비(직접 + 간접) × 율"],
+  ["emp","고용보험료","노무비(직접 + 간접) × 율"],
+  ["hea","국민건강보험료","직접노무비 × 율"],
+  ["care","노인장기요양보험료","건강보험료 × 율"],
+  ["pen","국민연금보험료","직접노무비 × 율"],
+  ["ret","퇴직공제부금","직접노무비 × 율"],
+  ["saf","산업안전보건관리비","(재료비 + 관급재료비 + 직접노무비) × 율 (+ 기초액)"],
+  ["env","환경보전비","(재료비 + 직접노무비 + 산출경비) × 율"],
+  ["mac","건설기계 대여대금 지급보증 수수료","(재료비 + 직접노무비 + 산출경비) × 율"],
+  ["sub","하도급대금 지급보증 수수료","(재료비 + 직접노무비 + 산출경비) × 율"],
+  ["oth","기타경비","(재료비 + 노무비) × 율"],
+  ["gen","일반관리비","(재료비 + 노무비 + 경비) × 율"],
+  ["pro","이윤","(노무비 + 경비 + 일반관리비) × 율"]
+];
+function costCalc(){
+  const o = co(), m = cn(o.m), g = cn(o.g), l = cn(o.l), e = cn(o.e), p = cn(o.p), ci = o.kd==="me" ? 2 : 1, net = m + l + e, fl = v => Math.floor(+(+v).toFixed(4));
+  const S5 = (CR.safe||{})[o.sa] || (CR.safe||{}).bld || ["",0,0,0,0,0];
+  const sRate = b => o.hm ? [S5[5],0] : b < 5e8 ? [S5[1],0] : b < 50e8 ? [S5[2],S5[3]] : [S5[4],0];
+  const sb = (CR.sub||[]).find(t => net < t[0]);
+  const auto = {
+    ind: (ctier(CR.indSize, net)[ci] + ctier(CR.indTerm, p)[ci]) / 2,
+    acc: CR.acc, emp: ((CR.emp||[]).find(x=>x[0]===o.eg) || CR.emp[CR.emp.length-1])[2], hea: CR.health, care: CR.care, pen: CR.pension, ret: CR.retire,
+    saf: sRate(m+g+l)[0], env: ((CR.env||[]).find(x=>x[0]===o.ev) || CR.env[0])[2], mac: ((CR.mach||[]).find(x=>x[0]===o.mg) || CR.mach[0])[2],
+    sub: sb ? sb[1] : (o.sa==="bld" ? CR.subBig.bld : CR.subBig.civ), oth: CR.other,
+    gen: ctier(CR.gen, net)[1], pro: ctier(CR.profit, net)[ci] };
+  const has = k => String(o.ov[k] ?? "").trim()!=="" && num(o.ov[k])!=null;
+  const R = k => has(k) ? num(o.ov[k]) : auto[k];
+  const v = {}, x = {};
+  v.ind = fl(l*R("ind")/100); const L = l + v.ind;
+  v.acc = fl(L*R("acc")/100); v.emp = fl(L*R("emp")/100);
+  v.hea = fl(l*R("hea")/100); v.care = fl(v.hea*R("care")/100); v.pen = fl(l*R("pen")/100); v.ret = fl(l*R("ret")/100);
+  const [r1, b1] = has("saf") ? [R("saf"), 0] : sRate(m+g+l);
+  v.saf = fl((m+g+l)*r1/100 + b1); let cap = null;
+  if(g > 0){ const [r2, b2] = has("saf") ? [R("saf"), 0] : sRate(m+l); const c = fl(((m+l)*r2/100 + b2) * 1.2); if(v.saf > c){ cap = c; v.saf = c; } }
+  v.env = fl(net*R("env")/100); v.mac = fl(net*R("mac")/100); v.sub = fl(net*R("sub")/100);
+  v.oth = fl((m+L)*R("oth")/100);
+  const exp = e + v.oth + v.acc + v.emp + v.hea + v.care + v.pen + v.ret + v.saf + v.env + v.mac + v.sub;
+  v.gen = fl((m+L+exp)*R("gen")/100);
+  v.pro = fl((L+exp+v.gen)*R("pro")/100);
+  const rp = k => `${pcs(R(k))}%`;
+  x.ind = `${won(l)} × ${rp("ind")}`;
+  x.acc = `${won(L)} × ${rp("acc")}`; x.emp = `${won(L)} × ${rp("emp")}`;
+  x.hea = `${won(l)} × ${rp("hea")}`; x.care = `${won(v.hea)} × ${rp("care")}`; x.pen = `${won(l)} × ${rp("pen")}`; x.ret = `${won(l)} × ${rp("ret")}`;
+  x.saf = `(${won(m)} + ${won(g)} + ${won(l)}) × ${pcs(r1)}%${b1 ? ` + ${won(b1)}` : ""}${cap!=null ? ` → 1.2배 한도 ${won(cap)}` : ""}`;
+  x.env = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("env")}`; x.mac = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("mac")}`; x.sub = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("sub")}`;
+  x.oth = `(${won(m)} + ${won(L)}) × ${rp("oth")}`;
+  x.gen = `(${won(m)} + ${won(L)} + ${won(exp)}) × ${rp("gen")}`;
+  x.pro = `(${won(L)} + ${won(exp)} + ${won(v.gen)}) × ${rp("pro")}`;
+  const tot = m + L + exp + v.gen + v.pro, vat = fl(tot*0.1);
+  return {m, g, l, e, L, net, exp, tot, vat, v, x, auto, has, cap};
+}
+const CO_SEL = (k, list, val) => `<select data-ck="${k}">${list.map(([a,b])=>`<option value="${a}"${a===val?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
+function costBody(){
+  const o = co(), inp = (k, ph) => `<input type="text" inputmode="numeric" data-ck="${k}" value="${esc(o[k] ?? "")}" placeholder="${ph||""}" autocomplete="off">`;
+  const SA = Object.entries(CR.safe||{}).map(([k,a])=>[k,a[0]]);
+  return `<p class="muted" style="margin:12px 0 0">재료비·직접노무비·산출경비와 공사 조건을 넣으면 법정 제경비·보험료와 일반관리비·이윤을 계산해 원가계산서를 만듭니다. 구분공사(토목·건축 / 기계·전기)별로 따로 계산하세요.</p>
+  <div class="panel"><h3>공사 조건</h3><div class="cogrid">
+    <label class="cof"><span>직접재료비 <small>원</small></span>${inp("m")}<small class="coh" id="coh-m"></small></label>
+    <label class="cof"><span>직접노무비 <small>원</small></span>${inp("l")}<small class="coh" id="coh-l"></small></label>
+    <label class="cof"><span>산출경비 <small>원 · 기계경비 등 직접 산출한 경비</small></span>${inp("e")}<small class="coh" id="coh-e"></small></label>
+    <label class="cof"><span>관급재료비 <small>원 · 발주자 제공, 산업안전보건관리비에만</small></span>${inp("g")}<small class="coh" id="coh-g"></small></label>
+    <label class="cof"><span>구분공사 <small>간접노무비·이윤 요율</small></span>${CO_SEL("kd", [["cb","토목·건축 (건축은 설비 포함)"],["me","기계·전기 (축로·통신 포함)"]], o.kd)}</label>
+    <label class="cof"><span>공사기간 <small>개월 · 간접노무비</small></span>${inp("p")}</label>
+    <label class="cof"><span>산업안전보건관리비 공사 종류</span>${CO_SEL("sa", SA, o.sa)}<span class="cochk"><input type="checkbox" data-ck="hm"${o.hm?" checked":""}> 보건관리자 선임 대상 (800억 이상, 토목 1,000억 이상)</span></label>
+    <label class="cof"><span>고용보험 등급 <small>조달청 등급, 추정금액 기준</small></span>${CO_SEL("eg", (CR.emp||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.eg)}</label>
+    <label class="cof"><span>환경보전비 공사 종류 <small>건설기술 진흥법 시행규칙 별표8</small></span>${CO_SEL("ev", (CR.env||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.ev)}</label>
+    <label class="cof"><span>건설기계 대여대금 지급보증 <small>계약 형태</small></span>${CO_SEL("mg", (CR.mach||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.mg)}</label>
+  </div>
+  <div class="tools"><button class="btn" id="coreset">예시로 되돌리기</button><button class="btn" id="coauto">요율 모두 자동으로</button></div></div>
+  <div class="panel"><h3>제경비 계산근거 <small class="muted" style="font-weight:400">— 요율 칸을 비우면 자동, 숫자를 넣으면 그 요율로 계산</small></h3>
+   <div class="tbl-wrap ctbl wide"><table class="t cot"><thead><tr><th>비목</th><th>계산식</th><th>대입 값</th><th class="in">요율<small>%</small></th><th>금액<small>원</small></th></tr></thead><tbody id="cobody"></tbody></table></div></div>
+  <div class="panel"><h3>원가계산서</h3><div class="tbl-wrap ctbl"><table class="t cos"><tbody id="cosum"></tbody></table></div></div>
+  <div class="panel"><h3>계산 방법</h3><ul>${(window.COST_NOTES||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>${calcLinks("cost")}`;
+}
+function fillCost(){
+  const body = $("#cobody"); if(!body) return; const o = co();
+  body.innerHTML = CO_ROWS.map(([k,n,f])=>`<tr><td class="con"><b>${esc(n)}</b></td><td class="cof2">${esc(f)}</td><td class="mono cox" id="cox-${k}"></td><td class="in"><input type="text" inputmode="decimal" data-cov="${k}" value="${esc(o.ov[k] ?? "")}" autocomplete="off"></td><td class="num main" id="cov-${k}"></td></tr>`).join("");
+  updCost();
+}
+function updCost(){
+  if(!$("#cobody")) return; const c = costCalc(), o = co();
+  ["m","l","e","g"].forEach(k => { const h = $("#coh-"+k); if(h) h.textContent = cn(o[k]) ? `= ${eok(cn(o[k]))}` : ""; });
+  CO_ROWS.forEach(([k]) => { $("#cox-"+k).textContent = c.x[k]; $("#cov-"+k).textContent = won(c.v[k]);
+    const i = $(`input[data-cov="${k}"]`); if(i){ i.placeholder = pcs(c.auto[k]); i.classList.toggle("ovr", c.has(k)); } });
+  const fees = c.exp - c.e;
+  const row = (a, b, cls, sub) => `<tr class="${cls||""}"><td>${a}${sub ? `<small>${sub}</small>` : ""}</td><td class="num">${b}</td></tr>`;
+  $("#cosum").innerHTML = row("재료비", won(c.m), "", "직접재료비")
+    + row("노무비", won(c.L), "", `직접 ${won(c.l)} + 간접 ${won(c.v.ind)}`)
+    + row("경비", won(c.exp), "", `산출경비 ${won(c.e)} + 제경비·보험료 ${won(fees)}`)
+    + row("순공사원가", won(c.m + c.L + c.exp), "sub")
+    + row("일반관리비", won(c.v.gen)) + row("이윤", won(c.v.pro))
+    + row("총원가", won(c.tot), "sub") + row("부가가치세", won(c.vat), "", "총원가 × 10%")
+    + row("도급 공사비 합계", won(c.tot + c.vat), "tot", eok(c.tot + c.vat))
+    + (c.g ? row("관급재료비 (참고)", won(c.g), "", "도급액에 넣지 않음") : "");
+}
+document.addEventListener("input", e => {
+  const k = e.target.closest?.("input[data-ck]"); if(k && k.type!=="checkbox"){ co()[k.dataset.ck] = k.value; saveCalc(); updCost(); return; }
+  const r = e.target.closest?.("input[data-cov]"); if(r){ co().ov[r.dataset.cov] = r.value; saveCalc(); updCost(); }
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest?.("select[data-ck]"); if(s){ co()[s.dataset.ck] = s.value; saveCalc(); updCost(); return; }
+  const b = e.target.closest?.('input[type="checkbox"][data-ck]'); if(b){ co()[b.dataset.ck] = b.checked ? "1" : ""; saveCalc(); updCost(); }
+});
+document.addEventListener("click", e => {
+  if(e.target.closest("#coreset")){ S.cr.cost = JSON.parse(JSON.stringify(CO_DEF)); saveCalc(); render(); return; }
+  if(e.target.closest("#coauto")){ co().ov = {}; saveCalc(); fillCost(); return; }
+});
+
+/* ═════════ 계산: 직선보간 ═════════ */const IP_DEF = {x1:"3", y1:"12", x2:"6", y2:"16", x:"4", rm:"up", rd:"1",
   rows:[["12","0.051","0.038"],["15","0.060","0.041"],["18","0.068","0.043"],["21","0.077","0.045"],["24","0.085","0.047"],["27","0.094","0.049"],["30","0.102","0.051"]], q:"20", trm:"none", trd:"3"};
 function ip(){ if(!S.cr.interp || typeof S.cr.interp!=="object") S.cr.interp = JSON.parse(JSON.stringify(IP_DEF)); const o = S.cr.interp; if(!Array.isArray(o.rows) || !o.rows.length) o.rows = [["","",""]]; return o; }
 const lerp = (x1,y1,x2,y2,x) => y1 + (y2-y1)/(x2-x1)*(x-x1);
@@ -2648,7 +2769,7 @@ function render(){
   else if(S.tab==="process"){ v.innerHTML = renderProcess(); fillPrDesc(); }
 
   else if(S.tab==="codes") v.innerHTML = renderCodes();
-  else if(S.tab==="calc"){ v.innerHTML = renderCalc(); fillCalcTable(); fillSheet(); fillLabor(); fillU(); fillSewer(); fillInterpRows(); }
+  else if(S.tab==="calc"){ v.innerHTML = renderCalc(); fillCalcTable(); fillSheet(); fillLabor(); fillU(); fillSewer(); fillInterpRows(); fillCost(); }
   else if(S.tab==="struct") v.innerHTML = renderStruct();
   else if(S.tab==="tools"){ v.innerHTML = renderTools(); fillCad(); bindLocal("#cadq", val => { S.cadq = val; fillCad(); }); }
 }
