@@ -728,6 +728,7 @@ var seen = {}, out = [];
 Object.keys(COST_LAW).forEach(function(k){ COST_LAW[k][1].forEach(function(x){ if(!seen[x[1]]){ seen[x[1]] = 1; out.push([NM[x[1]] || x[0], x[1]]); } }); });
 out.push(COST_LAW_NOTE);
 (window.CALC_LINKS = window.CALC_LINKS || {}).cost = out;
+if(window.COST_NOTES) window.COST_NOTES.push("제경비 비대상 재료비·경비(발주기관이나 회사 기준에 따라 제경비 계산에서 빼는 금액)는 기타경비·일반관리비·이윤의 계산 기준에서만 빼고, 산업안전보건관리비·환경보전비·지급보증 수수료는 전체 금액으로 계산합니다. 원가계산서 합계에는 그대로 들어갑니다.", "기타경비 계산 기준을 \"재료비 + 노무비 + 대상경비\"로 고르면 대상경비(산출경비 − 비대상 경비 + 산재·고용·건강·요양·연금 보험료 + 산업안전보건관리비)를 더해 계산합니다. 기타경비율의 적용 기준은 법령에 정해져 있지 않고 발주기관이 미리 공고한 제비율을 따르므로, 발주기관 기준에 맞춰 고르세요.");
 })();</script>
 <script src="data/sheet.js"></script>
 <script>
@@ -2457,7 +2458,7 @@ document.addEventListener("click", e => {
 
 /* ═════════ 계산: 공사제경비 ═════════ */
 const CR = window.COSTR || {};
-const CO_DEF = {m:"500,000,000", g:"0", l:"300,000,000", e:"100,000,000", kd:"cb", p:"12", sa:"bld", hm:"", eg:"7", ev:"bld", mg:"g-bld", ov:{}};
+const CO_DEF = {m:"500,000,000", g:"0", l:"300,000,000", e:"100,000,000", kd:"cb", p:"12", sa:"bld", hm:"", eg:"7", ev:"bld", mg:"g-bld", xm:"0", xe:"0", ob:"ml", rx:"", ov:{}};
 function co(){ if(!S.cr.cost || typeof S.cr.cost!=="object") S.cr.cost = JSON.parse(JSON.stringify(CO_DEF)); if(!S.cr.cost.ov || typeof S.cr.cost.ov!=="object") S.cr.cost.ov = {}; return S.cr.cost; }
 const won = v => v==null || !isFinite(v) ? "−" : Math.floor(v).toLocaleString("ko-KR");
 const cn = v => num(v) || 0;
@@ -2481,7 +2482,7 @@ const CO_ROWS = [
   ["pro","이윤","(노무비 + 경비 + 일반관리비) × 율"]
 ];
 function costCalc(){
-  const o = co(), m = cn(o.m), g = cn(o.g), l = cn(o.l), e = cn(o.e), p = cn(o.p), ci = o.kd==="me" ? 2 : 1, net = m + l + e, fl = v => Math.floor(+(+v).toFixed(4));
+  const o = co(), m = cn(o.m), g = cn(o.g), l = cn(o.l), e = cn(o.e), p = cn(o.p), ci = o.kd==="me" ? 2 : 1, net = m + l + e, fl = v => Math.floor(+(+v).toFixed(4)), xm = Math.max(0, Math.min(cn(o.xm), m)), xe = Math.max(0, Math.min(cn(o.xe), e)), mT = m - xm, eT = e - xe, ob = o.ob==="mle";
   const S5 = (CR.safe||{})[o.sa] || (CR.safe||{}).bld || ["",0,0,0,0,0];
   const sRate = b => o.hm ? [S5[5],0] : b < 5e8 ? [S5[1],0] : b < 50e8 ? [S5[2],S5[3]] : [S5[4],0];
   const sb = (CR.sub||[]).find(t => net < t[0]);
@@ -2501,19 +2502,19 @@ function costCalc(){
   v.saf = fl((m+g+l)*r1/100 + b1); let cap = null;
   if(g > 0){ const [r2, b2] = has("saf") ? [R("saf"), 0] : sRate(m+l); const c = fl(((m+l)*r2/100 + b2) * 1.2); if(v.saf > c){ cap = c; v.saf = c; } }
   v.env = fl(net*R("env")/100); v.mac = fl(net*R("mac")/100); v.sub = fl(net*R("sub")/100);
-  v.oth = fl((m+L)*R("oth")/100);
+  const tgt = eT + v.acc + v.emp + v.hea + v.care + v.pen + v.saf; v.oth = fl((mT + L + (ob ? tgt : 0))*R("oth")/100);
   const exp = e + v.oth + v.acc + v.emp + v.hea + v.care + v.pen + v.ret + v.saf + v.env + v.mac + v.sub;
-  v.gen = fl((m+L+exp)*R("gen")/100);
-  v.pro = fl((L+exp+v.gen)*R("pro")/100);
+  const expG = exp - xe - (o.rx ? v.ret : 0), xb = xm > 0 || xe > 0 || !!o.rx; v.gen = fl((mT+L+expG)*R("gen")/100);
+  v.pro = fl((L+expG+v.gen)*R("pro")/100);
   const rp = k => `${pcs(R(k))}%`;
   x.ind = `${won(l)} × ${rp("ind")}`;
   x.acc = `${won(L)} × ${rp("acc")}`; x.emp = `${won(L)} × ${rp("emp")}`;
   x.hea = `${won(l)} × ${rp("hea")}`; x.care = `${won(v.hea)} × ${rp("care")}`; x.pen = `${won(l)} × ${rp("pen")}`; x.ret = `${won(l)} × ${rp("ret")}`;
   x.saf = `(${won(m)} + ${won(g)} + ${won(l)}) × ${pcs(r1)}%${b1 ? ` + ${won(b1)}` : ""}${cap!=null ? ` → 1.2배 한도 ${won(cap)}` : ""}`;
   x.env = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("env")}`; x.mac = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("mac")}`; x.sub = `(${won(m)} + ${won(l)} + ${won(e)}) × ${rp("sub")}`;
-  x.oth = `(${won(m)} + ${won(L)}) × ${rp("oth")}`;
-  x.gen = `(${won(m)} + ${won(L)} + ${won(exp)}) × ${rp("gen")}`;
-  x.pro = `(${won(L)} + ${won(exp)} + ${won(v.gen)}) × ${rp("pro")}`;
+  x.oth = ob ? `(${won(mT)} + ${won(L)} + ${won(tgt)}) × ${rp("oth")}` : `(${won(mT)} + ${won(L)}) × ${rp("oth")}`;
+  x.gen = `(${won(mT)} + ${won(L)} + ${won(expG)}) × ${rp("gen")}`;
+  x.pro = `(${won(L)} + ${won(expG)} + ${won(v.gen)}) × ${rp("pro")}`;
   const tot = m + L + exp + v.gen + v.pro, vat = fl(tot*0.1);
   const T = CR, kdN = ci===2 ? "기계·전기" : "토목·건축";
   const tix = (A, y) => { const i = A.findIndex(r => y < r[0]); return i < 0 ? A.length-1 : i; };
@@ -2526,6 +2527,7 @@ function costCalc(){
   const sBase = m + g + l, sI = o.hm ? 3 : sBase < 5e8 ? 0 : sBase < 50e8 ? 1 : 2, sR = [S5[1], S5[2], S5[4], S5[5]][sI];
   const sLab = ["5억 미만", "5억 이상 50억 미만", "50억 이상", "보건관리자 선임 대상 공사"][sI];
   const sbI = (T.sub||[]).findIndex(r => net < r[0]);
+  const xl = a => a.filter(Boolean).join("·"), xg = xl([xm ? "비대상 재료비" : "", xe ? "비대상 경비" : "", o.rx ? "퇴직공제부금" : ""]), xp = xl([xe ? "비대상 경비" : "", o.rx ? "퇴직공제부금" : ""]);
   const b = {
     ind: `${kdN} · ${nb} → 규모 ${tl(T.indSize, si)} <b>${T.indSize[si][ci]}%</b> · 공사기간 ${p}개월 → ${tl(T.indTerm, ti, 1)} <b>${T.indTerm[ti][ci]}%</b> → 두 요율의 평균`,
     acc: "건설업 3.5% (35/1000) + 출퇴근재해 0.06% (0.6/1000) — 2026년도 산재보험료율 고시",
@@ -2538,12 +2540,12 @@ function costCalc(){
     env: `공사 종류 <b>${nm(T.env, o.ev)}</b> (건설기술 진흥법 시행규칙 별표8)`,
     mac: `<b>${nm(T.mach, o.mg)}</b> 계약 (국토교통부 고시)`,
     sub: sbI >= 0 ? `${nb} → ${tl(T.sub, sbI)} <b>${T.sub[sbI][1]}%</b> (국토교통부 고시)` : `${nb} → 300억 이상 · ${o.sa==="bld" ? "건축" : "토목·산업설비"} (국토교통부 고시)`,
-    oth: "조달청 원가계산 기타경비율 (실무 적용 예)",
-    gen: `${nb} → ${tl(T.gen, gi)} <b>${T.gen[gi][1]}%</b> (법정 상한 8%)`,
-    pro: `${kdN} · ${nb} → ${tl(T.profit, pi)} <b>${T.profit[pi][ci]}%</b> (법정 상한 15%)`
+    oth: "조달청 원가계산 기타경비율 (실무 적용 예)" + (xm ? ` · 재료비는 비대상 ${won(xm)} 제외` : "") + (ob ? ` · 대상경비 = 산출경비${xe ? " − 비대상 경비" : ""} + 보험료(퇴직공제부금 제외) + 산업안전보건관리비` : ""),
+    gen: `${nb} → ${tl(T.gen, gi)} <b>${T.gen[gi][1]}%</b> (법정 상한 8%)${xg ? ` · 기준에서 ${xg} 제외` : ""}`,
+    pro: `${kdN} · ${nb} → ${tl(T.profit, pi)} <b>${T.profit[pi][ci]}%</b> (법정 상한 15%)${xp ? ` · 기준에서 ${xp} 제외` : ""}`
   };
   Object.keys(b).forEach(k => { if(has(k)) b[k] = `<b class="ovt">직접 입력</b> · 자동이면 ${pcs(auto[k])}% — ${b[k]}`; });
-  return {m, g, l, e, L, net, exp, tot, vat, v, x, auto, has, cap, b, o, ci, ti};
+  return {m, g, l, e, L, net, exp, tot, vat, v, x, auto, has, cap, b, o, ci, ti, mT, expG, xb, f:{oth: ob ? "(재료비 + 노무비 + 대상경비) × 율" : "(재료비 + 노무비) × 율"}};
 }
 const CO_SEL = (k, list, val) => `<select data-ck="${k}">${list.map(([a,b])=>`<option value="${a}"${a===val?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
 function costBody(){
@@ -2555,12 +2557,15 @@ function costBody(){
     <label class="cof"><span>직접노무비 <small>원</small></span>${inp("l")}<small class="coh" id="coh-l"></small></label>
     <label class="cof"><span>산출경비 <small>원 · 기계경비 등 직접 산출한 경비</small></span>${inp("e")}<small class="coh" id="coh-e"></small></label>
     <label class="cof"><span>관급재료비 <small>원 · 발주자 제공, 산업안전보건관리비에만</small></span>${inp("g")}<small class="coh" id="coh-g"></small></label>
+    <label class="cof"><span>제경비 비대상 재료비 <small>원 · 직접재료비 중 기타경비·일반관리비 계산에서 뺄 금액</small></span>${inp("xm", "0")}<small class="coh" id="coh-xm"></small></label>
+    <label class="cof"><span>제경비 비대상 경비 <small>원 · 산출경비 중 기타경비·일반관리비·이윤 계산에서 뺄 금액</small></span>${inp("xe", "0")}<small class="coh" id="coh-xe"></small></label>
     <label class="cof"><span>구분공사 <small>간접노무비·이윤 요율</small></span>${CO_SEL("kd", [["cb","토목·건축 (건축은 설비 포함)"],["me","기계·전기 (축로·통신 포함)"]], o.kd)}</label>
     <label class="cof"><span>공사기간 <small>개월 · 간접노무비</small></span>${inp("p")}</label>
     <label class="cof"><span>산업안전보건관리비 공사 종류</span>${CO_SEL("sa", SA, o.sa)}<span class="cochk"><input type="checkbox" data-ck="hm"${o.hm?" checked":""}> 보건관리자 선임 대상 (800억 이상, 토목 1,000억 이상)</span></label>
     <label class="cof"><span>고용보험 등급 <small>조달청 등급, 추정금액 기준</small></span>${CO_SEL("eg", (CR.emp||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.eg)}</label>
     <label class="cof"><span>환경보전비 공사 종류 <small>건설기술 진흥법 시행규칙 별표8</small></span>${CO_SEL("ev", (CR.env||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.ev)}</label>
     <label class="cof"><span>건설기계 대여대금 지급보증 <small>계약 형태</small></span>${CO_SEL("mg", (CR.mach||[]).map(a=>[a[0], `${a[1]} — ${a[2]}%`]), o.mg)}</label>
+    <label class="cof"><span>기타경비 계산 기준 <small>대상경비 = 산출경비 − 비대상 경비 + 보험료 + 산안비</small></span>${CO_SEL("ob", [["ml","재료비 + 노무비 (기본)"],["mle","재료비 + 노무비 + 대상경비"]], o.ob || "ml")}<span class="cochk"><input type="checkbox" data-ck="rx"${o.rx?" checked":""}> 퇴직공제부금은 일반관리비·이윤 계산에서 제외</span></label>
   </div>
   <div class="tools"><button class="btn" id="coreset">예시로 되돌리기</button><button class="btn" id="coauto">요율 모두 자동으로</button></div></div>
   <div class="panel"><h3>제경비 계산근거 <span class="cocnt">${CO_ROWS.length}개 비목</span> <small class="muted" style="font-weight:400">— 요율 칸을 비우면 자동, 숫자를 넣으면 그 요율로 계산</small></h3>
@@ -2627,14 +2632,14 @@ function coRef(c){
   return t1 + t3 + `<div class="cogr2">${t4a}${t4b}</div>`;
 }function fillCost(){
   const body = $("#cobody"); if(!body) return; const o = co();
-  body.innerHTML = CO_ROWS.map(([k,n,f],i)=>`<tr><td class="cno">${i+1}</td><td class="con"><b>${esc(n)}</b><small class="cof2">${esc(f)}</small></td><td class="in"><input type="text" inputmode="decimal" data-cov="${k}" value="${esc(o.ov[k] ?? "")}" autocomplete="off"></td><td class="cob" id="cob-${k}"></td><td class="cox"><span class="mono" id="cox-${k}"></span><b id="cov-${k}"></b></td></tr>`).join("");
+  body.innerHTML = CO_ROWS.map(([k,n,f],i)=>`<tr><td class="cno">${i+1}</td><td class="con"><b>${esc(n)}</b><small class="cof2" id="cof-${k}">${esc(f)}</small></td><td class="in"><input type="text" inputmode="decimal" data-cov="${k}" value="${esc(o.ov[k] ?? "")}" autocomplete="off"></td><td class="cob" id="cob-${k}"></td><td class="cox"><span class="mono" id="cox-${k}"></span><b id="cov-${k}"></b></td></tr>`).join("");
   updCost();
 }
 function updCost(){
   if(!$("#cobody")) return; const c = costCalc(), o = co();
-  ["m","l","e","g"].forEach(k => { const h = $("#coh-"+k); if(h) h.textContent = cn(o[k]) ? `= ${eok(cn(o[k]))}` : ""; });
+  ["m","l","e","g","xm","xe"].forEach(k => { const h = $("#coh-"+k); if(h) h.textContent = cn(o[k]) ? `= ${eok(cn(o[k]))}` : ""; });
   const rf = $("#coref"); if(rf) rf.innerHTML = coRef(c);
-  CO_ROWS.forEach(([k]) => { $("#cox-"+k).textContent = c.x[k]; $("#cov-"+k).textContent = won(c.v[k]); $("#cob-"+k).innerHTML = c.b[k];
+  CO_ROWS.forEach(([k]) => { $("#cox-"+k).textContent = c.x[k]; $("#cov-"+k).textContent = won(c.v[k]); $("#cob-"+k).innerHTML = c.b[k]; if(c.f[k]) $("#cof-"+k).textContent = c.f[k];
     const i = $(`input[data-cov="${k}"]`); if(i){ i.placeholder = pcs(c.auto[k]); i.classList.toggle("ovr", c.has(k)); } });
   const fees = c.exp - c.e;
   const row = (a, b, cls, sub) => `<tr class="${cls||""}"><td>${a}${sub ? `<small>${sub}</small>` : ""}</td><td class="num">${b}</td></tr>`;
@@ -2642,7 +2647,7 @@ function updCost(){
     + row("노무비", won(c.L), "", `직접 ${won(c.l)} + 간접 ${won(c.v.ind)}`)
     + row("경비", won(c.exp), "", `산출경비 ${won(c.e)} + 제경비·보험료 ${won(fees)}`)
     + row("순공사원가", won(c.m + c.L + c.exp), "sub")
-    + row("일반관리비", won(c.v.gen)) + row("이윤", won(c.v.pro))
+    + row("일반관리비", won(c.v.gen), "", c.xb ? `기준 재료비 ${won(c.mT)} · 경비 ${won(c.expG)} (비대상 제외)` : "") + row("이윤", won(c.v.pro))
     + row("총원가", won(c.tot), "sub") + row("부가가치세", won(c.vat), "", "총원가 × 10%")
     + row("도급 공사비 합계", won(c.tot + c.vat), "tot", eok(c.tot + c.vat))
     + (c.g ? row("관급재료비 (참고)", won(c.g), "", "도급액에 넣지 않음") : "");
