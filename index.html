@@ -304,6 +304,16 @@ svg .sfnt{fill:#fff;font:700 12px var(--f-mono)}
 .pcbk span{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12.5px;color:var(--ink);line-height:1.3}
 .pcdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 .t.pct tr.pcs td{background:var(--accent-soft)}
+.t.pct th,.t.pct td{font-size:13.5px;line-height:1.55;vertical-align:middle;font-weight:400}
+.t.pct th{font-weight:700;white-space:nowrap}
+.t.pct td b{font-weight:700}
+.t.pct td.nw,.t.pct td.nw b{white-space:nowrap}
+.t.pct td:first-child{min-width:0}
+.t.pct td.txt{text-align:left;min-width:300px}
+.t.pct td.pci{min-width:150px;max-width:220px}
+.t.pct td.pcg1,.t.pct td.pcg2{border-right:1px solid var(--line)}
+.t.pct td.pcg2{color:var(--ink)}
+.t.pct td.muted{color:var(--sub)}
 .t.pct td.cno,.t.pct th.cno{width:34px;text-align:center;font-family:var(--f-mono);color:var(--sub)}
 .pctag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;white-space:nowrap}
 .pctag.r{background:#fef3c7;color:#92400e}.pctag.g{background:#ede9fe;color:#5b21b6}.pctag.x{background:#fee2e2;color:#991b1b}
@@ -1896,6 +1906,10 @@ const PCOST = {
   genTbl: [["종합공사", [["50억 원 미만", "8.0"], ["50억~300억 원 미만", "6.5"], ["300억 원 이상", "5.0"]]], ["전문 · 전기 · 정보통신 · 소방 및 기타공사", [["5억 원 미만", "8.0"], ["5억~30억 원 미만", "6.5"], ["30억 원 이상", "5.0"]]]],
   links: [["예정가격작성기준 (계약예규) — 제3절 공사원가계산 제15조~제22조", PC_YJ], ["국가계약법 시행규칙 제8조 — 일반관리비율·이윤율 상한", "https://www.law.go.kr/법령/국가를당사자로하는계약에관한법률시행규칙/제8조"]]
 };
+function pcMatRows(R, tag){
+  const span = (i, c) => { let n = 1; while(i + n < R.length && R[i+n][c]==="" && R[i+n][0]==="") n++; return n; };
+  return R.map((r, i) => `<tr>${r[0] ? `<td class="nw pcg1" rowspan="${span(i, 0)}"><b>${esc(r[0])}</b></td>` : ""}${r[1] ? `<td class="nw pcg2" rowspan="${span(i, 1)}">${esc(r[1])}</td>` : ""}<td class="pci"><b>${esc(r[2])}</b></td><td class="txt">${esc(r[3])}</td><td class="nw">${tag(r[4])}</td></tr>`).join("");
+}
 function pcBody(cur){
   const P = PCOST;
   const tag = s => `<span class="pctag ${s==="요율" ? "r" : s==="제비율" ? "g" : s==="공제" ? "x" : ""}">${s}</span>`;
@@ -1903,11 +1917,11 @@ function pcBody(cur){
   const toCalc = `<p class="pcgo"><button class="btn" data-go="calc" data-sub="cost">제경비 계산은 계산 탭 → 공사제경비</button></p>`;
   const lead = `<p class="lead2">공사비 원가계산은 「예정가격작성기준」(계약예규) 제3절 공사원가계산(제15조~제22조)을 따릅니다. 원가는 재료비 · 노무비 · 경비 · 일반관리비 · 이윤으로 구분합니다 (제4조).</p>`;
   if(cur==="cmat"){
-    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>구분</th><th>세비목</th><th>항목</th><th style="min-width:360px">의미</th><th>산정</th></tr></thead><tbody>${P.mat.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="nw">${esc(r[1])}</td><td class="nw"><b>${esc(r[2])}</b></td><td class="txt">${esc(r[3])}</td><td>${tag(r[4])}</td></tr>`).join("")}</tbody></table></div>
+    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>구분</th><th>세비목</th><th>항목</th><th>의미</th><th>산정</th></tr></thead><tbody>${pcMatRows(P.mat, tag)}</tbody></table></div>
     <p class="note">재료비는 제17조, 노무비는 제18조(제10조 준용)에 정해져 있습니다. 산출 = 내역서에서 물량 × 단가로 계산, 요율 = 정해진 율을 곱해 계산.</p>${toCalc}${links}`;
   }
   if(cur==="cexp"){
-    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th class="cno">No</th><th>세비목</th><th style="min-width:420px">의미</th><th>산정</th></tr></thead><tbody>${P.exp.map((r,i)=>`<tr><td class="cno">${i+1}</td><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td>${tag(r[2])}</td></tr>`).join("")}</tbody></table></div>
+    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th class="cno">No</th><th>세비목</th><th>의미</th><th>산정</th></tr></thead><tbody>${P.exp.map((r,i)=>`<tr><td class="cno">${i+1}</td><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td>${tag(r[2])}</td></tr>`).join("")}</tbody></table></div>
     <ul class="pcleg"><li>${tag("산출")} 내역서에서 소요량 × 단가로 계산하거나 실제 드는 비용을 직접 계산</li><li>${tag("요율")} 법령·고시가 정한 요율을 곱해 계산</li><li>${tag("제비율")} 실무에서는 발주기관이 미리 공고한 공사원가 제비율('기타경비율')로 한꺼번에 계상하는 경우가 많은 비목 (제5조제3항)</li></ul>
     <p class="note">경비는 공사 시공에 드는 원가 중 재료비·노무비를 뺀 원가이고, 회사 유지를 위한 관리활동 비용인 일반관리비와 구분됩니다 (제19조). 위 27개 세비목은 제19조제3항을 간추린 것입니다.</p>${toCalc}${links}`;
   }
