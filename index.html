@@ -947,6 +947,7 @@ function searchAll(q){
   PROC.forEach(p => { const txt = [p.name,p.en,p.easy,p.like,...p.in,...p.out,...p.flow,...p.facts,...p.arch].join(" "); if(m(txt)) out.pr.push(p); });
   (window.CAD||[]).forEach(g => g.rows.forEach(r => { if(m(r.join(" ") + " " + g.g)) out.cad.push({g, r, x:"cad"}); }));
   (window.XL||[]).forEach(g => g.rows.forEach(r => { if(m(r.join(" ") + " " + g.g + " 엑셀")) out.cad.push({g, r, x:"excel"}); }));
+  (window.PPT||[]).forEach(g => g.rows.forEach(r => { if(m(r.join(" ") + " " + g.g + " 파워포인트 피피티 PPT 슬라이드쇼")) out.cad.push({g, r, x:"ppt"}); }));
   CODES.forEach(c => c.items.forEach(i => { if(m(i.join(" "))) out.cd.push(i); }));
   SRCS.forEach(s => { if(m(s.n + " " + s.d)) out.cd.push([s.n, s.d]); });
   (window.LINKS||[]).forEach(g => g.items.forEach(s => { if(m(s.n + " " + s.d + " " + g.g)) out.cd.push([s.n, s.d]); }));
@@ -965,7 +966,7 @@ function renderSearch(q){
   if(r.dj.length) h += `<h3>단중표 ${r.dj.length}</h3>` + lim(r.dj, 15, ({g,r:row}) => `<button class="hit" data-dj="${g.k}" data-name="${esc(row[0])}"><span class="k">${hl(row[0],q)}</span><span class="v">${esc(g.n)}</span><span class="x">${fmt(row[1])} ${unit(g)}</span></button>`);
   if(r.gr.length) h += `<h3>강재 규격 ${r.gr.length}</h3>` + lim(r.gr, 10, ({g,gi,r:row}) => `<button class="hit" data-go="struct" data-sub="grades/${gi}"><span class="k">${hl(row[0],q)}</span><span class="v">${esc(g.g)} · ${esc(g.ks)}</span><span class="x">${esc(row.slice(1).filter(Boolean).join(" / "))}</span></button>`);
   if(r.pr.length) h += `<h3>제철 프로세스 ${r.pr.length}</h3>` + lim(r.pr, 8, p => `<button class="hit" data-go="process" data-sub="${p.id}"><span class="k">${p.no}</span><span class="v"><b>${esc(p.name)}</b> — ${hl(p.easy,q)}</span></button>`);
-  if(r.cad.length) h += `<h3>도구 (캐드·엑셀) ${r.cad.length}</h3>` + lim(r.cad, 12, ({g,r:row,x}) => `<button class="hit" data-go="tools" data-sub="${x}"><span class="k">${hl(row[0],q)}</span><span class="v">${hl(row[2],q)}</span><span class="x">${esc(row[1]||g.g)}</span></button>`);
+  if(r.cad.length) h += `<h3>도구 (캐드·엑셀·파워포인트) ${r.cad.length}</h3>` + lim(r.cad, 12, ({g,r:row,x}) => `<button class="hit" data-go="tools" data-sub="${x}"><span class="k">${hl(row[0],q)}</span><span class="v">${hl(row[2],q)}</span><span class="x">${esc(row[1]||g.g)}</span></button>`);
   if(r.cd.length) h += `<h3>관련 사이트 ${r.cd.length}</h3>` + lim(r.cd, 10, i => `<button class="hit" data-go="codes"><span class="k">${hl(i[0],q)}</span><span class="v">${hl(i[1],q)}</span></button>`);
   return h + "</div>";
 }
@@ -999,7 +1000,7 @@ function renderHome(){
    <button class="card" data-go="abbr"><span class="no">04</span><h3>설비 약어 · 설계 용어</h3><p>CGL·RH·TRT 등 제철 설비 약어와 TOS·TOCR·Take Over Point 등 설계 용어 ${S.words}개</p></button>
    <button class="card" data-go="calc"><span class="no">05</span><h3>설계 계산</h3><p>강재 단중, 칼라시트 단중, 노무 할증, 단열재 두께(열관류율), 오수량, 직선보간 — 근거 기준 원문 링크 포함</p></button>
    <button class="card" data-go="danjung"><span class="no">06</span><h3>강재 단중표</h3><p>형강·강관·강판 규격별 단중, 단면 도식, 표준품셈 할증을 반영한 중량 계산</p></button>
-   <button class="card" data-go="tools"><span class="no">07</span><h3>업무 도구</h3><p>AutoCAD 단축키·PDF 가져오기, 엑셀 단축키·자주 쓰는 함수</p></button>
+   <button class="card" data-go="tools"><span class="no">07</span><h3>업무 도구</h3><p>AutoCAD 단축키·PDF 가져오기, 엑셀 단축키·자주 쓰는 함수, 파워포인트 슬라이드쇼 단축키</p></button>
   </div>
   <p class="muted homenote">법정 기준과 공개 규격만 수록하며, 세부 수치는 반드시 해당 기준 원문으로 확인하시기 바랍니다.</p>
   <div class="sec"><h2>자주 찾는 검색</h2><div class="frow">${["H-400x400","SM355","SN355","CGL","RH","소둔","가스홀더","앵커","M20","PL-12","크레인"].map(w=>`<button class="chip" data-q="${esc(w)}">${esc(w)}</button>`).join("")}</div></div>`;
@@ -2004,7 +2005,7 @@ function fillCad(){
   const q = (S.cadq||"").trim(), words = q.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
   const qq = norm(q), ascii = /^[a-z0-9+→\/ ]+$/i.test(q);
   const hit = r => { if(!qq) return true; if(ascii){ const keys = r[0].toLowerCase().split("/").map(s=>s.replace(/\s+/g,"")); return keys.some(k => k===qq || k.startsWith(qq)) || norm(r[1]).startsWith(qq) || norm(r[2]).includes(qq); } return words.every(w => norm(r.join(" ")).includes(w)); };
-  const html = ((S.tl==="excel" ? window.XL : window.CAD)||[]).map(g => { const rows = g.rows.filter(r => hit(r) || (!ascii && words.every(w => norm(g.g).includes(w))));
+  const html = ((S.tl==="excel" ? window.XL : S.tl==="ppt" ? window.PPT : window.CAD)||[]).map(g => { const rows = g.rows.filter(r => hit(r) || (!ascii && words.every(w => norm(g.g).includes(w))));
     if(!rows.length) return ""; return `<div class="cadcard"><h3>${esc(g.g)}</h3><table class="t cadt"><tbody>${rows.map(r=>`<tr><td><kbd>${hl(r[0],q)}</kbd></td><td class="txt">${hl(r[2],q)}${r[1]?`<span class="cmdn">${hl(r[1],q)}</span>`:""}</td></tr>`).join("")}</tbody></table></div>`; }).join("");
   $("#cadgrid").innerHTML = html || `<p class="muted">찾는 단축키가 없습니다.</p>`;
 }
@@ -2361,13 +2362,41 @@ function linksHtml(){
   return `<h3 class="subh">관련 사이트</h3>${L.map(g=>`<div class="lgrp"><h4>${esc(g.g)}</h4><div class="links">${g.items.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener"><b>${esc(s.n)} ↗</b><small>${esc(s.d)}</small></a>`).join("")}</div></div>`).join("")}`;
 }
 
-/* ═════════ 도구 (캐드·엑셀) ═════════ */
-const TOOL_SECS = [["cad","캐드","AutoCAD 단축키·명령어"],["excel","엑셀","단축키·자주 쓰는 함수"]];
+/* ═════════ 도구 (캐드·엑셀·파워포인트) ═════════ */
+/* 파워포인트 — Microsoft 지원 문서 "바로 가기 키를 사용하여 PowerPoint 프레젠테이션 진행/만들기" 기준 (Windows) */
+window.PPT = [
+ {g:"슬라이드쇼 시작 · 이동", rows:[
+  ["F5","","처음부터 슬라이드쇼 시작"],["Shift+F5","","현재 슬라이드부터 시작"],["Alt+F5","","발표자 보기로 시작 (모니터가 하나여도 가능)"],
+  ["N / Enter / Space / → / ↓ / Page Down","","다음 애니메이션 또는 다음 슬라이드"],["P / Backspace / ← / ↑ / Page Up","","이전 애니메이션 또는 이전 슬라이드"],
+  ["번호 + Enter","","입력한 번호의 슬라이드로 이동"],["Home / End","","첫 슬라이드 / 마지막 슬라이드"],["Ctrl+S","","모든 슬라이드 보기 — 골라서 이동"],
+  ["H","","다음 숨긴 슬라이드로 이동"],["B / .","","검은 화면 ↔ 원래 화면"],["W / ,","","흰 화면 ↔ 원래 화면"],
+  ["Ctrl+T","","작업 표시줄 보기 (다른 프로그램으로 전환)"],["F1","","슬라이드쇼 단축키 목록 보기"],["Esc","","슬라이드쇼 끝내기"]]},
+ {g:"펜 · 레이저 · 형광펜", rows:[
+  ["Ctrl+L","","레이저 포인터"],["Ctrl+P","","펜"],["Ctrl+I","","형광펜 — Microsoft 365 등 최신 버전에서 동작 (공식 단축키 목록에는 없음)"],
+  ["Ctrl+E","","지우개 — 그린 선을 하나씩 지우기"],["E","","화면에 그린 잉크 모두 지우기"],["Ctrl+M","","잉크 표시 숨기기 / 보이기"],
+  ["Ctrl+A","","일반 화살표 포인터로 돌아가기"],["Ctrl+H","","화살표 포인터 숨기기"]]},
+ {g:"동영상 · 소리", rows:[
+  ["Alt+P / Ctrl+Space","","재생 / 일시 중지"],["Alt+Q","","재생 멈춤"],["Alt+↑ / Alt+↓","","소리 크게 / 작게"],["Alt+U","","음소거"],["Alt+Shift+Page Down / Up","","3초 앞으로 / 뒤로"]]},
+ {g:"발표자 보기", rows:[
+  ["F6","","영역 이동 (슬라이드 · 단추 · 노트)"],["Ctrl+↓ / Ctrl+↑","","노트 한 줄 아래 / 위로"],["Ctrl+Page Down / Up","","노트 한 화면 아래 / 위로"],["Esc","","발표자 보기 닫기"]]},
+ {g:"편집할 때 자주 쓰는 키", rows:[
+  ["Ctrl+M","","새 슬라이드 추가"],["Ctrl+D","","선택한 개체 복제 (Ctrl 누르고 끌어도 복제)"],["Ctrl+G / Ctrl+Shift+G","","그룹 / 그룹 해제"],
+  ["Ctrl+Shift+C / Ctrl+Shift+V","","서식 복사 / 서식 붙여넣기"],["Ctrl+Alt+V","","선택하여 붙여넣기"],["Ctrl+K","","하이퍼링크 넣기"],
+  ["Alt+F9","","안내선 보이기 / 숨기기"],["Shift+F9","","눈금 보이기 / 숨기기"],["Alt+F10","","선택 창 — 겹친 개체 고르기 · 숨기기"]]}
+];
+window.PPT_TIPS = [
+ "단축키는 Windows용 Microsoft 365 · PowerPoint 2016 이후 기준 (Microsoft 지원 문서) — 버전에 따라 일부 다를 수 있음",
+ "펜 · 형광펜 색 바꾸기: 슬라이드쇼 화면에서 마우스 오른쪽 버튼 → 포인터 옵션 → 잉크 색",
+ "Ctrl+I(형광펜)가 안 되는 버전이면 마우스 오른쪽 버튼 → 포인터 옵션 → 형광펜",
+ "Ctrl을 누른 채 마우스 왼쪽 버튼을 누르고 있으면 그동안만 레이저 포인터로 바뀜",
+ "슬라이드쇼를 끝낼 때 잉크를 '유지'하면 슬라이드에 그대로 남고, '삭제'하면 지워짐"
+];
+const TOOL_SECS = [["cad","캐드","AutoCAD 단축키·명령어"],["excel","엑셀","단축키·자주 쓰는 함수"],["ppt","파워포인트","슬라이드쇼 펜·레이저·형광펜"]];
 function renderTools(){
-  const cur = S.tl==="excel" ? "excel" : "cad", tips = (cur==="excel" ? window.XL_TIPS : window.CAD_TIPS) || [];
-  return `<div class="shead"><div><h2>도구</h2><p>캐드·엑셀 실무 단축키 모음.</p></div></div>
+  const cur = S.tl==="excel" ? "excel" : S.tl==="ppt" ? "ppt" : "cad", tips = (cur==="excel" ? window.XL_TIPS : cur==="ppt" ? window.PPT_TIPS : window.CAD_TIPS) || [];
+  return `<div class="shead"><div><h2>도구</h2><p>캐드·엑셀·파워포인트 실무 단축키 모음.</p></div></div>
   <div class="psub">${TOOL_SECS.map(([k,n,s])=>`<button class="${k===cur?"on":""}" data-go="tools" data-sub="${k}">${esc(n)}<small>${esc(s)}</small></button>`).join("")}</div>
-  <div class="tools"><input type="search" id="cadq" placeholder="${cur==="excel" ? "단축키·기능·함수로 찾기 — 예: 필터, SUMIF, Ctrl+E" : "단축키·명령·기능으로 찾기 — 예: TR, 치수, PDF"}" value="${esc(S.cadq||"")}" autocomplete="off"></div>
+  <div class="tools"><input type="search" id="cadq" placeholder="${cur==="excel" ? "단축키·기능·함수로 찾기 — 예: 필터, SUMIF, Ctrl+E" : cur==="ppt" ? "단축키·기능으로 찾기 — 예: 형광펜, 레이저, Ctrl+P" : "단축키·명령·기능으로 찾기 — 예: TR, 치수, PDF"}" value="${esc(S.cadq||"")}" autocomplete="off"></div>
   <div class="cadgrid" id="cadgrid"></div>
   <div class="panel"><h3>실무 팁</h3><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
 }
