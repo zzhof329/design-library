@@ -296,6 +296,20 @@ svg .sfnt{fill:#fff;font:700 12px var(--f-mono)}
 .stgrp button small{display:block;color:var(--sub);font-size:12px;margin-top:2px;line-height:1.4}
 .stgrp button.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
 .stgrp button.on b{color:var(--accent)}
+.stgrp{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pcbar{display:flex;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.pcbar .seg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;color:#1f2937;line-height:1.2;border-right:1px solid rgba(0,0,0,.08);min-width:0}
+.seg.m,.pcdot.m{background:#dbeafe}.seg.l,.pcdot.l{background:#dcfce7}.seg.e,.pcdot.e{background:#fef3c7}.seg.g,.pcdot.g{background:#fce7f3}.seg.p,.pcdot.p{background:#ede9fe}.seg.v,.pcdot.v{background:#e5e7eb}
+.pcbk{position:relative;border:1.5px solid var(--sub);border-top:0;height:8px;margin:4px 0 26px}
+.pcbk span{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12.5px;color:var(--ink);line-height:1.3}
+.pcdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.t.pct tr.pcs td{background:var(--accent-soft)}
+.t.pct td.cno,.t.pct th.cno{width:34px;text-align:center;font-family:var(--f-mono);color:var(--sub)}
+.pctag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;white-space:nowrap}
+.pctag.r{background:#fef3c7;color:#92400e}.pctag.g{background:#ede9fe;color:#5b21b6}.pctag.x{background:#fee2e2;color:#991b1b}
+.pcleg{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.pcleg li{margin:4px 0}
+.pcq{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:var(--accent-soft);font-weight:700;font-size:14px}
+.pcgo{margin:14px 0 0}
 @media (max-width:640px){ .stgrp{grid-template-columns:repeat(2,minmax(0,1fr))} .stgrp button small{display:none} .stgrp button{padding:8px 10px;text-align:center} .stgrp button b{font-size:14px} }
 .lead2{margin:12px 0 0;font-size:14.5px}
 .xsvg{max-width:640px;margin:0 auto}
@@ -979,7 +993,7 @@ function renderHome(){
   <div class="sec"><h2>주요 내용</h2></div>
   <div class="cards">
    
-   <button class="card" data-go="struct"><span class="no">01</span><h3>설계기준</h3><p>공통(설계법·하중·용접·크레인·건설기구), 철골조(접합·볼트·강재 규격·칼라시트 마감), 철근콘크리트조(노출등급별 강도·레미콘·철근), 조적조(벽돌·블록) — 도식으로 정리</p></button>
+   <button class="card" data-go="struct"><span class="no">01</span><h3>설계기준</h3><p>공통(설계법·하중·용접·크레인·건설기구), 철골조(접합·볼트·강재 규격·칼라시트 마감), 철근콘크리트조(노출등급별 강도·레미콘·철근), 조적조(벽돌·블록), 공사원가(비목별 의미) — 도식으로 정리</p></button>
    <button class="card" data-go="codes"><span class="no">02</span><h3>관련 사이트</h3><p>KDS·KCS 코드 체계와 원문 바로가기, 세움터·국가법령정보센터·KCSC 등 인허가·기준·공사비 관련 사이트</p></button>
    <button class="card" data-go="process"><span class="no">03</span><h3>제철 프로세스</h3><p>원료 → 제선 → 제강 → 압연 전체 흐름도와 ${S.procN}개 세부 공정의 설비·역할, 공정별 건축 검토 포인트</p></button>
    <button class="card" data-go="abbr"><span class="no">04</span><h3>설비 약어 · 설계 용어</h3><p>CGL·RH·TRT 등 제철 설비 약어와 TOS·TOCR·Take Over Point 등 설계 용어 ${S.words}개</p></button>
@@ -1818,11 +1832,109 @@ function loadsBody(){
     <ul>${N.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
     ${lks(N)}<p class="note">${esc(N.note)}</p>`;
 }
+/* ═════════ 설계기준: 공사원가 (계약예규 예정가격작성기준 제3절 공사원가계산) ═════════ */
+const PC_YJ = "https://www.law.go.kr/행정규칙/(계약예규)예정가격작성기준";
+const PCOST = {
+  steps: [
+    ["재료비", "직접재료비 + 간접재료비 − 작업설·부산물", "재료량 × 단위당 가격", "제5조 · 제17조", "m"],
+    ["노무비", "직접노무비 + 간접노무비", "노무량 × 단위당 가격, 간접노무비 = 직접노무비 × 간접노무비율", "제5조 · 제18조 (제10조 준용)", "l"],
+    ["경비", "전력비 ~ 기타 법정경비 (27개 세비목)", "소요(소비)량 × 단위당 가격, 법정 경비는 관계 법령의 요율", "제5조 · 제19조", "e"],
+    ["=순공사원가", "재료비 + 노무비 + 경비", "공사시공 과정에서 발생한 원가의 합계", "제15조"],
+    ["일반관리비", "순공사원가 × 일반관리비율", "공사 상한 8%, 공사 규모별 체감", "시행규칙 제8조 · 제20조", "g"],
+    ["이윤", "(노무비 + 경비 + 일반관리비) × 이윤율", "기술료·외주가공비는 빼고 계산, 공사 상한 15%", "시행규칙 제8조 · 제21조", "p"],
+    ["공사손해보험료", "총공사원가 (+ 관급자재) × 공사손해보험료율", "공사손해보험에 가입하는 공사만", "제22조"],
+    ["=총원가", "순공사원가 + 일반관리비 + 이윤 (+ 공사손해보험료)", "", ""],
+    ["부가가치세", "총원가 × 10%", "", "", "v"],
+    ["=도급 공사비", "총원가 + 부가가치세", "", ""]
+  ],
+  rules: [
+    ["계산식", "재료비 = 재료량 × 단위당 가격, 노무비 = 노무량 × 단위당 가격, 경비 = 소요(소비)량 × 단위당 가격 (제5조제1항)"],
+    ["물량 근거", "세비목과 물량은 규격서·설계서나 원가계산 자료를 근거로 산정합니다. 일반관리비·간접노무비처럼 일정한 율로 계상하는 비목은 발주기관이 미리 공고한 공사원가 제비율을 지켜야 합니다 (제5조제3항)."],
+    ["원가계산서", "별표2의 공사원가계산서를 작성하고 비목별 산출근거를 적은 기초계산서를 붙입니다. 재료비·노무비·경비의 일부를 일반관리비나 이윤 다음 비목으로 계상하면 안 됩니다 (제16조)."],
+    ["재료 부대비용", "재료를 사는 과정의 운임·보험료·보관비는 재료비에, 산 뒤에 생기는 부대비용은 경비의 각 비목에 넣습니다 (제17조제3항)."]
+  ],
+  mat: [
+    ["재료비", "직접재료비", "주요재료비", "공사목적물의 기본적인 구성 형태를 이루는 물품의 가치", "산출"],
+    ["", "", "부분품비", "공사목적물에 원형대로 붙어 그 일부가 되는 매입부품·수입부품·외장재료와 외주품의 가치 (경비의 외주가공비로 넣는 것은 제외)", "산출"],
+    ["", "간접재료비", "소모재료비", "기계오일·접착제·용접가스·장갑 등 소모성 물품의 가치", "산출"],
+    ["", "", "소모공구·기구·비품비", "내용연수 1년 미만이고 세법상 감가상각 대상에서 빠지는 소모성 공구·기구·비품의 가치", "산출"],
+    ["", "", "가설재료비", "비계·거푸집·동바리 등 목적물을 이루지는 않지만 시공에 필요한 가설재의 가치", "산출"],
+    ["", "공제", "작업설·부산물", "시공 중에 생기는 작업설·부산물은 매각액이나 이용가치를 추산해 재료비에서 뺍니다. 기존 시설물의 철거·해체·이설로 생기는 것은 빼지 않고 매각비용 등을 따로 계상합니다.", "공제"],
+    ["노무비", "직접노무비", "기본급 · 제수당 · 상여금 · 퇴직급여충당금", "공사목적물을 완성하려고 직접 작업하는 노무자·종업원의 노동력 대가. 상여금은 기본급의 연 400%, 제수당·퇴직급여충당금은 근로기준법이 인정하는 범위를 넘을 수 없습니다.", "산출"],
+    ["", "간접노무비", "현장 보조·감독 인력", "직접 작업하지는 않지만 현장에서 보조 작업을 하는 노무자·종업원과 현장감독자의 기본급·제수당·상여금·퇴직급여충당금. 직접노무비 × 간접노무비율로 계산하고(별표2-1 참고) 직접노무비를 넘을 수 없습니다 — 기계화·자동화로 불가피하면 증빙으로 초과 가능.", "요율"]
+  ],
+  exp: [
+    ["전력비 · 수도광열비", "시공에 드는 전력·수도·광열 비용", "산출"],
+    ["운반비", "재료비에 들어가지 않은 원재료·반재료·기계기구의 운송비·하역비·상하차비·조작비", "산출"],
+    ["기계경비", "표준품셈의 건설기계 경비 산정기준에 따른 비용", "산출"],
+    ["특허권사용료", "남의 특허권을 쓸 때 사용 비율에 따라 내는 사용료", "산출"],
+    ["기술료", "시공에 직접 필요한 노하우와 그 부대비용으로 외부에 지급하는 비용. 사업 첫해부터 이연상각해 사용 비율로 배분 (이윤 계산에서 제외)", "산출"],
+    ["연구개발비", "시공에 직접 필요한 기술개발·연구비, 시험·시범제작비, 기술개발 용역비, 법령에 의한 기술개발촉진비·직업훈련비. 이연상각해 사용 비율로 배분", "산출"],
+    ["품질관리비", "법령과 계약조건이 요구하는 품질관리 비용 (품질시험 인건비 포함, 간접노무비의 시험관리인은 제외)", "산출"],
+    ["가설비", "현장사무소·창고·식당·숙사·화장실 등 시공에 필요한 가설물 설치 비용 (노무비·재료비 포함)", "산출"],
+    ["지급임차료", "시공에 직접 쓰는 토지·건물·기계기구(건설기계 제외)의 사용료", "산출"],
+    ["보험료", "산재·고용·건강·연금 등 법령이나 계약조건으로 가입해야 하는 보험의 보험료. 재료비에 넣은 보험료는 빼고, 공사손해보험료는 따로 계상 (건설산업기본법 제22조제7항)", "요율"],
+    ["복리후생비", "노무자·종업원·현장사무소 직원의 의료위생약품대·공상치료비·지급피복비·건강진단비·급식비 등 작업 조건 유지에 직접 관련된 비용", "제비율"],
+    ["보관비", "재료·기자재의 창고 사용료 중 외부에 지급하는 비용 (재료비에 넣은 것은 제외)", "산출"],
+    ["외주가공비", "재료를 외부에 맡겨 가공하는 실가공비 (외주가공품 가치로 재료비에 넣은 것은 제외, 이윤 계산에서 제외)", "산출"],
+    ["산업안전보건관리비", "산업재해와 건강장해를 막기 위해 법령이 요구하는 비용 (고용노동부 고시 요율)", "요율"],
+    ["소모품비", "문방구·장부대 등 현장 소모용품 구입비 (재료비의 보조재료는 제외)", "제비율"],
+    ["여비 · 교통비 · 통신비", "현장에서 직접 드는 여비·차량유지비·전신전화 사용료·우편료", "제비율"],
+    ["세금과 공과", "현장에서 해당 공사와 직접 관련해 내는 재산세·차량세·사업소세 등 세금과 공공단체 공과금", "제비율"],
+    ["폐기물처리비", "시공과 관련해 생기는 오물·잔재물·폐유·폐알칼리·폐고무·폐합성수지 등을 법령에 따라 처리하는 비용", "산출"],
+    ["도서인쇄비", "참고서적 구입비, 각종 인쇄비, 사진·영상 제작비, 공사 시공기록 책자 제작비", "제비율"],
+    ["지급수수료", "법령으로 지급이 의무인 수수료 — 공사이행보증서, 하도급대금 지급보증서, 건설기계 대여대금 지급보증서 발급 수수료 등. 보증기관이 최고 등급 업체에 적용하는 최저 요율로 계상", "요율"],
+    ["환경보전비", "시공 중 환경오염 방지시설에 드는 비용으로 법령이 정하거나 의무로 한 비용 (건설기술 진흥법 시행규칙 별표8)", "요율"],
+    ["보상비", "공사로 인접 도로·하천 등 재산을 훼손하거나 지장물을 철거해 생기는 보상·보수비 (용지보상비 제외)", "산출"],
+    ["안전관리비", "건설공사의 안전관리를 위해 관계 법령이 요구하는 비용", "산출"],
+    ["건설근로자퇴직공제부금비", "건설근로자법에 따라 퇴직공제에 가입하는 비용 (퇴직급여충당금을 따로 계상했으면 제외) — 직접노무비 × 2.3% (국토교통부 고시)", "요율"],
+    ["관급자재 관리비", "현장에서 쓸 관급자재의 보관·관리 비용", "산출"],
+    ["법정부담금", "법령에 따라 해당 공사와 직접 관련해 의무로 내야 하는 부담금", "산출"],
+    ["기타 법정경비", "위에 없는 것으로서 법령에 정해져 있거나 의무로 한 경비", "산출"]
+  ],
+  genTbl: [["종합공사", [["50억 원 미만", "8.0"], ["50억~300억 원 미만", "6.5"], ["300억 원 이상", "5.0"]]], ["전문 · 전기 · 정보통신 · 소방 및 기타공사", [["5억 원 미만", "8.0"], ["5억~30억 원 미만", "6.5"], ["30억 원 이상", "5.0"]]]],
+  links: [["예정가격작성기준 (계약예규) — 제3절 공사원가계산 제15조~제22조", PC_YJ], ["국가계약법 시행규칙 제8조 — 일반관리비율·이윤율 상한", "https://www.law.go.kr/법령/국가를당사자로하는계약에관한법률시행규칙/제8조"]]
+};
+function pcBody(cur){
+  const P = PCOST;
+  const tag = s => `<span class="pctag ${s==="요율" ? "r" : s==="제비율" ? "g" : s==="공제" ? "x" : ""}">${s}</span>`;
+  const links = `<div class="ldlinks">${P.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`;
+  const toCalc = `<p class="pcgo"><button class="btn" data-go="calc" data-sub="cost">제경비 계산은 계산 탭 → 공사제경비</button></p>`;
+  const lead = `<p class="lead2">공사비 원가계산은 「예정가격작성기준」(계약예규) 제3절 공사원가계산(제15조~제22조)을 따릅니다. 원가는 재료비 · 노무비 · 경비 · 일반관리비 · 이윤으로 구분합니다 (제4조).</p>`;
+  if(cur==="cmat"){
+    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>구분</th><th>세비목</th><th>항목</th><th style="min-width:360px">의미</th><th>산정</th></tr></thead><tbody>${P.mat.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="nw">${esc(r[1])}</td><td class="nw"><b>${esc(r[2])}</b></td><td class="txt">${esc(r[3])}</td><td>${tag(r[4])}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">재료비는 제17조, 노무비는 제18조(제10조 준용)에 정해져 있습니다. 산출 = 내역서에서 물량 × 단가로 계산, 요율 = 정해진 율을 곱해 계산.</p>${toCalc}${links}`;
+  }
+  if(cur==="cexp"){
+    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th class="cno">No</th><th>세비목</th><th style="min-width:420px">의미</th><th>산정</th></tr></thead><tbody>${P.exp.map((r,i)=>`<tr><td class="cno">${i+1}</td><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td>${tag(r[2])}</td></tr>`).join("")}</tbody></table></div>
+    <ul class="pcleg"><li>${tag("산출")} 내역서에서 소요량 × 단가로 계산하거나 실제 드는 비용을 직접 계산</li><li>${tag("요율")} 법령·고시가 정한 요율을 곱해 계산</li><li>${tag("제비율")} 실무에서는 발주기관이 미리 공고한 공사원가 제비율('기타경비율')로 한꺼번에 계상하는 경우가 많은 비목 (제5조제3항)</li></ul>
+    <p class="note">경비는 공사 시공에 드는 원가 중 재료비·노무비를 뺀 원가이고, 회사 유지를 위한 관리활동 비용인 일반관리비와 구분됩니다 (제19조). 위 27개 세비목은 제19조제3항을 간추린 것입니다.</p>${toCalc}${links}`;
+  }
+  if(cur==="cgen"){
+    return lead + `<div class="two">
+      <div class="panel"><h3>일반관리비</h3><p class="pcq">순공사원가 (재료비 + 노무비 + 경비) × 일반관리비율</p>
+        <p style="margin:6px 0 0;font-size:14px">회사 유지를 위한 관리활동에서 생기는 비용으로, 공사원가에 속하지 않는 영업비용 중 판매비 등을 뺀 것입니다. 임원 급료, 사무실 직원 급료·수당·퇴직급여충당금, 복리후생비, 여비·교통·통신비, 수도광열비, 세금과 공과, 지급임차료, 감가상각비, 운반비, 차량비, 경상 시험연구개발비, 보험료 등이며 회사 손익계산서를 기준으로 산정합니다 (제12조).</p>
+        <p class="muted" style="margin:8px 0 0">상한: 공사 8% (시행규칙 제8조제1항). 아래처럼 공사 규모가 클수록 낮춰 적용합니다 (제20조).</p>
+        <div class="tbl-wrap" style="margin-top:8px"><table class="t ctr pcg"><thead><tr>${P.genTbl.map(g=>`<th colspan="2">${esc(g[0])}</th>`).join("")}</tr><tr>${P.genTbl.map(()=>`<th>공사원가</th><th>상한 (%)</th>`).join("")}</tr></thead><tbody>${[0,1,2].map(i=>`<tr>${P.genTbl.map(g=>`<td>${esc(g[1][i][0])}</td><td><b>${g[1][i][1]}</b></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+      <div class="panel"><h3>이윤</h3><p class="pcq">(노무비 + 경비 + 일반관리비) × 이윤율</p>
+        <p style="margin:6px 0 0;font-size:14px">영업이익입니다. 재료비는 계산 기준에 넣지 않고, 경비 중 기술료와 외주가공비도 뺍니다 (제21조).</p>
+        <p class="muted" style="margin:8px 0 0">상한: 공사 15% (시행규칙 제8조제2항).</p>
+        <h3 style="margin-top:18px">공사손해보험료</h3><p class="pcq">총공사원가 (+ 관급자재) × 공사손해보험료율</p>
+        <p style="margin:6px 0 0;font-size:14px">「공사계약일반조건」 제10조에 따라 공사손해보험에 가입할 때 내는 보험료입니다. 총공사원가는 재료비·노무비·경비·일반관리비·이윤의 합계이고, 관급자재가 있으면 더합니다. 요율은 설계서와 보험개발원·손해보험회사 자료로 정합니다 (제22조).</p></div></div>${toCalc}${links}`;
+  }
+  const W = [["m",30,"재료비"],["l",22,"노무비"],["e",20,"경비"],["g",6,"일반<br>관리비"],["p",9,"이윤"],["v",9,"부가세"]], tw = W.reduce((a,b)=>a+b[1],0);
+  const br = (n, s) => `<div class="pcbk" style="width:${(W.slice(0,n).reduce((a,b)=>a+b[1],0)/tw*100).toFixed(1)}%"><span>${s}</span></div>`;
+  return lead + `<div class="panel"><div class="pcbar">${W.map(w=>`<div class="seg ${w[0]}" style="flex:${w[1]}">${w[2]}</div>`).join("")}</div>
+    ${br(3, "순공사원가 = 재료비 + 노무비 + 경비")}${br(5, "총원가 = 순공사원가 + 일반관리비 + 이윤")}${br(6, "도급 공사비 = 총원가 + 부가가치세")}</div>
+    <div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>비목</th><th>구성</th><th style="min-width:280px">계산</th><th>근거 (예정가격작성기준)</th></tr></thead><tbody>${P.steps.map(r=>{ const s = r[0][0]==="="; return `<tr class="${s ? "pcs" : ""}"><td class="nw">${r[4] ? `<i class="pcdot ${r[4]}"></i>` : ""}<b>${esc(s ? r[0].slice(1) : r[0])}</b></td><td class="txt">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td><td class="nw muted">${esc(r[3])}</td></tr>`; }).join("")}</tbody></table></div>
+    <h3 class="subh">원가계산의 원칙</h3><div class="tbl-wrap"><table class="t ptbl"><tbody>${P.rules.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>${toCalc}${links}`;
+}
 const ST_GROUPS = [
   ["common","공통","설계법 · 하중 · 용접 · 크레인 · 건설기구 · 지붕 환기",[["methods","설계법"],["loads","하중"],["systems","구조 시스템"],["weld","용접"],["crane","크레인"],["equip","건설기구"],["roof","지붕 환기"]]],
   ["steel","철골조","접합 · 볼트 · 강재 규격 · 마감(칼라시트)",[["joints","접합부 상세"],["conn","접합 방식"],["bolts","볼트"],["grades","강재 규격"],["finish","마감 (칼라시트)"]]],
   ["rc","철근콘크리트조","접합 · 콘크리트 강도 · 레미콘 · 철근 · 피복두께",[["rcconn","접합 방식"],["expo","콘크리트 강도"],["remicon","레미콘 · 거푸집"],["rebar","철근"],["cover","피복두께"]]],
-  ["mas","조적조","벽돌 · 블록 · 쌓기법 · 설계·시공 기준",[["brick","벽돌"],["block","블록"],["bond","쌓기법"],["masrule","설계·시공 기준"]]]
+  ["mas","조적조","벽돌 · 블록 · 쌓기법 · 설계·시공 기준",[["brick","벽돌"],["block","블록"],["bond","쌓기법"],["masrule","설계·시공 기준"]]],
+  ["pcost","공사원가","재료비 · 노무비 · 경비 · 일반관리비 · 이윤",[["cstruct","원가 구성"],["cmat","재료비 · 노무비"],["cexp","경비"],["cgen","일반관리비 · 이윤"]]]
 ];
 
 function renderStruct(){
@@ -1872,10 +1984,11 @@ function renderStruct(){
   } else if(cur==="equip"){ body = equipBody();
   } else if(cur==="finish"){ body = finishBody();
   } else if(["brick","block","bond","masrule"].includes(cur)){ body = masBody(cur);
+  } else if(["cstruct","cmat","cexp","cgen"].includes(cur)){ body = pcBody(cur);
   } else {
     body = connBody();
   }
-  return `<div class="shead"><div><h2>설계기준</h2><p>구조설계의 기준과 상세 — 공통 사항, 철골조, 철근콘크리트조, 조적조로 나눠 도식으로 정리했습니다.</p></div></div>
+  return `<div class="shead"><div><h2>설계기준</h2><p>구조설계의 기준과 상세 — 공통 사항, 철골조, 철근콘크리트조, 조적조와 공사원가 비목으로 나눠 도식으로 정리했습니다.</p></div></div>
   <div class="stgrp">${ST_GROUPS.map(g=>`<button class="${g===grp?"on":""}" data-go="struct" data-sub="${g[0]}"><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}</div>
   <div class="psub">${grp[3].map(([k,n])=>`<button class="${k===cur?"on":""}" data-go="struct" data-sub="${k}">${n}</button>`).join("")}</div>${body}`;
 }
