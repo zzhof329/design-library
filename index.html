@@ -303,6 +303,15 @@ svg .sfnt{fill:#fff;font:700 12px var(--f-mono)}
 .qleg{font-size:13px;color:var(--sub);margin:4px 0 2px;line-height:1.9}
 .qleg .pctag{margin:0 4px 0 10px}.qleg .pctag:first-child{margin-left:0}
 .qlist{font-size:13.5px;color:var(--sub);margin:8px 0 0}
+/* v77 공사원가 · 수량산출 표 — 글꼴 통일, 칸 구분선, 머리글 · 항목 · 단위 줄바꿈 없음 */
+table.t.pct.pct th,table.t.pct.pct td,table.t.pct.pct th:first-child,table.t.pct.pct td:first-child{font-family:var(--f-body);font-size:13.5px;line-height:1.5;padding:7px 10px;border:1px solid var(--line);vertical-align:middle;min-width:0}
+table.t.pct.pct th,table.t.pct.pct th:first-child{font-weight:700;color:var(--ink);white-space:nowrap;text-align:center;background:var(--surface2)}
+table.t.pct.pct td.nw,table.t.pct.pct td.nw b,table.t.pct.pct td.qsub{white-space:nowrap}
+table.t.pct.pct td.qsub{max-width:none;color:var(--ink)}
+table.t.pct.pct td.txt{text-align:left;min-width:150px}
+table.t.pct.pct td.pci{white-space:normal}
+.tbl-wrap.wide.qwide{--qw:max(100%,min(1400px,calc(100vw - 48px)));width:var(--qw);max-width:none;margin-left:calc((100% - var(--qw)) / 2)}
+@media (max-width:1150px){ .tbl-wrap.wide.qwide{--qw:100%;margin-left:0} }
 .pcbar{display:flex;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .pcbar .seg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;color:#1f2937;line-height:1.2;border-right:1px solid rgba(0,0,0,.08);min-width:0}
 .seg.m,.pcdot.m{background:#dbeafe}.seg.l,.pcdot.l{background:#dcfce7}.seg.e,.pcdot.e{background:#fef3c7}.seg.g,.pcdot.g{background:#fce7f3}.seg.p,.pcdot.p{background:#ede9fe}.seg.v,.pcdot.v{background:#e5e7eb}
@@ -761,6 +770,19 @@ out.push(COST_LAW_NOTE);
 if(window.COST_NOTES) window.COST_NOTES.push("제경비 비대상 재료비·경비(발주기관이나 회사 기준에 따라 제경비 계산에서 빼는 금액)는 기타경비·일반관리비·이윤의 계산 기준에서만 빼고, 산업안전보건관리비·환경보전비·지급보증 수수료는 전체 금액으로 계산합니다. 원가계산서 합계에는 그대로 들어갑니다.", "기타경비 계산 기준을 \"재료비 + 노무비 + 대상경비\"로 고르면 대상경비(산출경비 − 비대상 경비 + 산재·고용·건강·요양·연금 보험료 + 산업안전보건관리비)를 더해 계산합니다. 기타경비율의 적용 기준은 법령에 정해져 있지 않고 발주기관이 미리 공고한 제비율을 따르므로, 발주기관 기준에 맞춰 고르세요.");
 })();</script>
 <script src="data/sheet.js"></script>
+<script>/* v77 설비 약어 추가 */(function(){
+  const A = window.ABBR || [], add = [
+    ["CEM","Compact Endless casting & rolling Mill (박슬래브 연주-열연 직결 연연속 압연 설비)","hot"],
+    ["CNC","Computerized Numerical Control (컴퓨터 수치제어)","elec"],
+    ["PGL","Pickling & Galvanizing Line (산세 · 용융아연도금 연속설비)","cold"],
+    ["TCM","Tandem Cold Mill (냉간 연속압연기)","cold"]];
+  add.forEach(n => {
+    if(A.some(a => a[0]===n[0] && a[1]===n[1])) return;
+    const same = A.map(a => a[0]).lastIndexOf(n[0]);
+    const next = A.findIndex(a => a[0].toUpperCase() > n[0].toUpperCase());
+    A.splice(same >= 0 ? same + 1 : (next < 0 ? A.length : next), 0, n);
+  });
+})();</script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -1961,19 +1983,19 @@ const QLAW = {
 /* 행: [항목(|세부), 단위, 적용 대상, 산출 기준, 비고, 표시]  표시: 수정 · 보완 · 표준 */
 const QTY = {
   qcom: {
-    lead: "물량은 도면의 정미량을 먼저 구하고, 재료별 할증률을 더해 내역에 넣습니다. 아래 할증률은 건설공사 표준품셈(공통 · 재료의 할증) 값이고, 품셈 항목에 할증이 이미 들어 있으면 다시 더하지 않습니다.",
+    lead: "물량은 도면의 정미량을 먼저 구하고, 재료별 할증률을 더해 내역에 넣습니다. 재료 할증률 표는 건설공사 표준품셈(공통 · 재료의 할증) 값이고, 품셈 항목에 할증이 이미 들어 있으면 다시 더하지 않습니다. 아래 크레인 · 운반 할증은 실무 기준입니다.",
     halj: [
       ["강재", [["원형철근","5"],["이형철근","3"],["일반볼트","5"],["고장력볼트 (H.T.B)","3"],["강판","10"],["강관","5"],["대형형강 (100mm 이상)","7"],["소형형강","5"],["봉강 · 평강 · 대강","5"],["경량형강 · 각파이프","5"]]],
       ["콘크리트 · 조적 · 기타", [["레미콘 — 철근 구조물","1"],["레미콘 — 무근 구조물","2"],["시멘트벽돌","5"],["붉은벽돌 · 내화벽돌","3"],["콘크리트블록","4"],["타일","3"],["도료","2"],["합판 (일반용 / 수장용)","3 / 5"],["목재 (각재 / 판재)","5 / 10"]]]
     ],
     haljNote: ["이형철근은 해당 공사·구조물의 시공 실적에 따라 조정할 수 있습니다.","강관 할증은 옥외공사 기준이고, 옥내공사용은 10% 이내로 합니다.","현장 여건상 절단·가공이 필요 없으면 할증률을 조정할 수 있습니다.","거푸집 · 동바리 · 가설 건축물처럼 품셈에 손율이 들어 있는 것은 할증하지 않습니다."],
     secs: [
-      ["장비 — 크레인", [
+      ["장비 — 크레인 (실무 기준)", [
         ["크레인|철물 설치","HR","철골 · 철물 올리기","중량(t) ÷ 하루 작업량 8t × 하루 8시간","최소 25t급 반영\n최소 4시간, 반나절(4시간) 단위로 올림 — 예: 18.5시간 → 20시간",""],
         ["","HR","거트(GIRTH) 설치","중량(t) ÷ 하루 6t × 8시간","",""],
         ["","HR","크레인 레일 설치","중량(t) ÷ 하루 8t × 8시간","",""],
         ["","HR","철물 철거","철거 중량(t) ÷ 하루 15t × 8시간","",""]]],
-      ["장비 — 운반 할증", [
+      ["운반 할증 (실무 기준)", [
         ["운반 할증|중량 할증","%","무거운 부재 운반","15~30t : 30%\n30t 초과 : 50%","",""],
         ["|장척물 할증","%","긴 부재 운반","16~20m : 10%\n20m 초과 : 50%","",""]]]
     ]
@@ -1993,8 +2015,8 @@ const QTY = {
         ["|침목","EA","부재 야적 · 설치 전 보호","야적장 면적 ÷ 폭 25m = 야적장 길이\n야적장 길이 × 3줄 × 2단 = 총길이\n총길이 ÷ 2.1m = 수량","자재 손율 25%",""],
         ["|가설도로","a","세우기 장비의 진입 · 운용을 위한 건물 주위 · 내부 도로","","",""]]],
       ["철물", [
-        ["철물 제작설치|신축","t","① 케이블 피트 프레임 · 매입철물 ② 바닥 개구부 보강재, 거트 코너 앵글 ③ 선홈통 · 처마홈통, 사다리, 인서트 PL ④ 패널 지지 클립 ⑤ 행거도어 하부 철물 ⑥ 문 · 캐노피 프레임 · PL ⑦ 앵커 바용 철근 ⑧ 문틀 · 벽 개구부 보강 ⑨ 선홈통용 익스팬디드 메탈","할증 — 철판류 5%, 형강(대) 3.5%, 형강(소) 2.5%\n(표준품셈: 강판 10%, 대형형강 7%, 소형형강 5%)","산소는 품에 포함","보완"],
-        ["|개보수","t","위와 같음","할증 — 철판류 5%, 형강(대) 3.5%, 형강(소) 2.5%","","수정"],
+        ["철물 제작설치|신축","t","① 케이블 피트 프레임 · 매입철물 ② 바닥 개구부 보강재, 거트 코너 앵글 ③ 선홈통 · 처마홈통, 사다리, 인서트 PL ④ 패널 지지 클립 ⑤ 행거도어 하부 철물 ⑥ 문 · 캐노피 프레임 · PL ⑦ 앵커 바용 철근 ⑧ 문틀 · 벽 개구부 보강 ⑨ 선홈통용 익스팬디드 메탈","할증 — 강판 10%, 대형형강(100mm 이상) 7%, 소형형강 5%, 강관 5%","산소는 품에 포함\n할증은 표준품셈 재료 할증률","수정"],
+        ["|개보수","t","위와 같음","할증 — 강판 10%, 대형형강 7%, 소형형강 5%, 강관 5%","","수정"],
         ["철물 설치","t","① 기성품을 사서 현장에서 절단해 설치 ② 기둥 보강 시 절단 없이 설치하는 것","","",""],
         ["부대철골 가공설치","t","거트 · 퍼린용 경량 C형강","","도장 집계 제외, 장비 미적용",""],
         ["경량형강 설치","t","석고보드 · 단열재 설치용 STUD · RUNNER","","","수정"],
@@ -2067,8 +2089,11 @@ const QTY = {
       ["철근", [
         ["철근","kg","철근콘크리트 보강재","규격별 길이 × 단위중량, 할증량","이형철근 SD400 (KS D 3504), 할증 3%","수정"],
         ["철근 가공 · 조립","t","","실량","건축공사는 '간단' 구분 없음 (보통 · 복잡)\n복잡: 지름 13mm 이하 철근이 전체 중량의 50% 이상 — 보통 슬래브 · 보",""],
-        ["고임재 (스페이서)|바닥","EA","철근 피복두께 확보","상부 0.4 EA/m², 하부 0.6 EA/m² (상하 같은 배근이면 0.6)","KCS 14 20 11 표 2.2-1 배치 표준: 슬래브 상 · 하부 철근 각각 가로세로 1m 간격, 보 · 지중보 1.5m 간격, 기초 8개/4m²","보완"],
-        ["|옹벽","EA","","거푸집 1m²당 6 EA","KCS: 벽 횡간격 1.5m, 상단은 보 밑 0.5m",""],
+        ["고임재 (스페이서)|슬래브","EA","철근 피복두께 확보 (강재 · 콘크리트 제품)","상 · 하부 철근 각각 가로 · 세로 1m 간격\n→ 상부 1 EA/m², 하부 1 EA/m²","KCS 14 20 11 표 2.2-1\n5~6층 이내 철근콘크리트 구조물 기준","수정"],
+        ["|기초","EA","","기초 4m²당 8개, 16m²당 20개","",""],
+        ["|보 · 지중보","EA","","간격 1.5m, 단부는 1.5m 이내","",""],
+        ["|벽 · 지하외벽","EA","","상단은 보 밑 0.5m, 중단은 상단에서 1.5m 이내\n횡간격 1.5m, 단부는 1.5m 이내","",""],
+        ["|기둥","EA","","상단은 보 밑 0.5m 이내, 중단은 주각과 상단의 중간\n기둥 폭 1m 미만 2개, 1m 이상 3개","",""],
         ["세퍼레이터","EA","거푸집 고정","거푸집 1m²당 1.07 EA","",""],
         ["와이어 메쉬","m²","콘크리트 보강재","","이 부위 콘크리트 타설은 무근 기준",""],
         ["잡석","m³","잡석 지정 (지반 개량)","","",""],
@@ -2092,7 +2117,7 @@ const QTY = {
       ["도장", [
         ["도장 종류","","바탕처리 1급, 에폭시 프라이머, 조합페인트(뿜칠 · 붓칠), 내열페인트","","",""],
         ["바탕처리 소재 운반","t","도장 품목을 바탕처리장까지 왕복 운반","","",""],
-        ["철골 가공|바탕처리","m²","","소재 할증량 기준 산출","할증 — 강판 5%, 형강(대) 3.5%, 형강(소) 2.5%, 강관 2.5%",""],
+        ["철골 가공|바탕처리","m²","","소재 할증량 기준 산출","할증 — 강판 10%, 대형형강 7%, 소형형강 5%, 강관 5% (표준품셈)","수정"],
         ["|방청페인트","m²","","소재 할증량 기준 산출","",""],
         ["|마감페인트","m²","","소재 실량 면적 × 0.95 (0.05는 마감공사로 넘김)","",""],
         ["마감공사","m²","","정미 면적","도장계수 — 데크플레이트 1.67, 익스팬디드 메탈 1.2, 스텝 플로어 2.56\n도료 할증 2% (표준품셈)","보완"],
@@ -2190,7 +2215,9 @@ const QTY = {
         ["철근콘크리트 깨기","m³","대형 브레이커 + 철근 구조물 헐기(공압식)","","철근 분리 작업 포함, 철근 스크랩 운반 별도",""],
         ["무근콘크리트 깨기","m³","","","",""],
         ["폐콘크리트 상차","t","","철근콘크리트 2,400 kg/m³, 무근 2,300 kg/m³로 환산","",""],
-        ["폐기물 처리비|폐유리 · 폐합성수지(창틀) · 폐콘크리트","t","","","지역별 처리 단가 적용, 폐콘크리트 상차는 별도",""],
+        ["폐기물 처리비|폐유리","t","","","지역별 처리 단가",""],
+        ["|폐합성수지","t","창틀 등","","지역별 처리 단가",""],
+        ["|폐콘크리트","t","","","지역별 처리 단가, 상차는 별도",""],
         ["|환경개선부담금","","","","",""],
         ["스크랩|고철","kg","","","",""],
         ["|운반","t","","","",""]]],
@@ -2208,16 +2235,18 @@ const QTY = {
       ["시멘트벽돌 두께","2.5B 480mm, 3.0B 780mm","2.5B 490mm, 3.0B 590mm (벽돌 190 + 줄눈 10mm씩)","치수 오기"],
       ["벽돌 운반비 식","(149매 × 0.05)","149매 × 1.05(할증) ÷ 1,000 = 0.157","계산식 정리"],
       ["현장 정리","철근콘크리트조 칸에 '철골조', 철골조 칸에 'R.C조' 설명","구조별 설명을 맞게 바꿈","뒤바뀜"],
-      ["철물 개보수 할증","형강(소) 2.6%","2.5% (신축과 같게)","오기로 판단"],
+      ["철물 할증 (신축 · 개보수)","철판류 5%, 형강(대) 3.5%, 형강(소) 2.5% (개보수 2.6%)","강판 10%, 대형형강 7%, 소형형강 5%, 강관 5%","건설공사 표준품셈"],
+      ["도장 바탕처리 할증","강판 5%, 형강(대) 3.5%, 형강(소) 2.5%, 강관 2.5%","강판 10%, 대형형강 7%, 소형형강 5%, 강관 5% (철물 할증과 같게)","건설공사 표준품셈"],
+      ["고임재 (스페이서)","바닥 상부 0.4 · 하부 0.6 EA/m², 옹벽 거푸집 m²당 6 EA","슬래브 상 · 하부 각 1 EA/m²(1m 간격), 기초 · 보 · 벽 · 기둥은 KCS 배치 기준","KCS 14 20 11 표 2.2-1"],
       ["방화문","갑종","60분+ · 60분 · 30분 방화문","건축법 시행령 제64조 (2021 개정)"],
       ["철근 규격","SD40","SD400","KS D 3504"],
       ["오타 · 표기","SUTD, ROOL SHAPE, 용접 산출 순서 번호(4번 빠짐)","STUD, ROLL SHAPE, ①~⑥으로 정리","오타"]]],
     ["보완 (추가)", [
-      ["재료 할증률 표","—","공통 · 할증 탭에 표준품셈 할증률 표 추가, 철물 할증 옆에 표준값 표기","건설공사 표준품셈"],
+      ["재료 할증률 표","—","공통 · 할증 탭에 표준품셈 할증률 표 추가","건설공사 표준품셈"],
       ["추락방호망","높이 7m 이상, 7m마다","실무 기준 유지 + 법령: 수직거리 10m 이하, 처짐 12% 이상, 내민 길이 3m 이상","안전보건규칙 제42조"],
       ["강관 비계다리","—","경사 30° 이하, 15° 초과 미끄럼 방지, 8m 이상이면 7m 이내마다 계단참","안전보건규칙 제23조"],
       ["강관 동바리","—","파이프 서포트 3개 이상 잇기 금지, 3.5m 초과 시 2m 이내마다 2방향 수평연결재","안전보건규칙 제332조의2"],
-      ["고임재 (스페이서)","—","KCS 배치 표준(슬래브 1m, 보 1.5m, 기초 8개/4m²) 함께 표시","KCS 14 20 11 표 2.2-1"],
+
       ["블록 · 도료 할증","—","블록 4%, 도료 2%","건설공사 표준품셈"],
       ["석면 철거","—","석면해체 · 제거업자 철거, 작업 후 석면농도 확인","산업안전보건법 제122조 · 제124조"]]],
     ["뺀 것 (공개 사이트용)", [
@@ -2239,14 +2268,14 @@ function qtyBody(cur){
   const links = `<div class="ldlinks"><a href="${QLAW.rule}" target="_blank" rel="noopener">산업안전보건기준에 관한 규칙 ↗</a><a href="${QLAW.kcs10}" target="_blank" rel="noopener">KCS 14 20 10 일반 콘크리트 ↗</a><a href="${QLAW.kcs11}" target="_blank" rel="noopener">KCS 14 20 11 철근공사 ↗</a><a href="${QLAW.fire}" target="_blank" rel="noopener">건축법 시행령 제64조 방화문 ↗</a><a href="${QLAW.osh}" target="_blank" rel="noopener">산업안전보건법 제122조 석면 ↗</a></div>`;
   const note = `<p class="note">실무에서 쓰는 수량 산출 기준을 간추린 것입니다. 할증률 · 품은 해당 연도 건설공사 표준품셈과 발주처 기준을 먼저 확인하세요.</p>`;
   if(cur==="qchg"){
-    return `<p class="lead2">엑셀로 정리한 실무 기준을 옮기면서 표준품셈 · KCS · 법령과 대조해 고치거나 덧붙인 내용입니다.</p>` + Q.chg.map(([h, rows]) => `<h3 class="subh">${h}</h3><div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>항목</th><th>원래 내용</th><th>바꾼 내용</th><th>근거</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt muted">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td><td class="nw">${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>`).join("") + links;
+    return `<p class="lead2">엑셀로 정리한 실무 기준을 옮기면서 표준품셈 · KCS · 법령과 대조해 고치거나 덧붙인 내용입니다.</p>` + Q.chg.map(([h, rows]) => `<h3 class="subh">${h}</h3><div class="tbl-wrap wide qwide"><table class="t ctr pct"><thead><tr><th>항목</th><th>원래 내용</th><th>바꾼 내용</th><th>근거</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td class="txt muted">${esc(r[1])}</td><td class="txt">${esc(r[2])}</td><td class="nw">${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>`).join("") + links;
   }
   let h = `<p class="lead2">${esc(D.lead)}</p>` + legend;
   if(cur==="qcom"){
-    h += `<h3 class="subh">재료 할증률 <span class="pctag g">표준</span></h3><div class="two">${D.halj.map(([g, rows]) => `<div class="tbl-wrap"><table class="t ctr pct"><thead><tr><th>${esc(g)}</th><th>할증률 (%)</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="txt">${esc(r[0])}</td><td class="nw"><b>${esc(r[1])}</b></td></tr>`).join("")}</tbody></table></div>`).join("")}</div>
+    h += `<h3 class="subh">재료 할증률 — 건설공사 표준품셈 <span class="pctag g">표준</span></h3><div class="two">${D.halj.map(([g, rows]) => `<div class="tbl-wrap"><table class="t ctr pct"><thead><tr><th>${esc(g)}</th><th>할증률 (%)</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="txt">${esc(r[0])}</td><td class="nw"><b>${esc(r[1])}</b></td></tr>`).join("")}</tbody></table></div>`).join("")}</div>
     <ul class="qlist">${D.haljNote.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
   }
-  h += D.secs.map(([t, rows]) => `<h3 class="subh">${esc(t)}</h3><div class="tbl-wrap wide"><table class="t ctr pct qtt"><thead><tr><th>항목</th><th>세부</th><th>단위</th><th>적용 대상</th><th>산출 기준</th><th>비고</th></tr></thead><tbody>${qtyRows(rows)}</tbody></table></div>`).join("");
+  h += D.secs.map(([t, rows]) => `<h3 class="subh">${esc(t)}</h3><div class="tbl-wrap wide qwide"><table class="t ctr pct qtt"><thead><tr><th>항목</th><th>세부</th><th>단위</th><th>적용 대상</th><th>산출 기준</th><th>비고</th></tr></thead><tbody>${qtyRows(rows)}</tbody></table></div>`).join("");
   return h + note + links;
 }
 const ST_GROUPS = [
