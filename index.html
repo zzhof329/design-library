@@ -304,6 +304,8 @@ svg .sfnt{fill:#fff;font:700 12px var(--f-mono)}
 .qleg .pctag{margin:0 4px 0 10px}.qleg .pctag:first-child{margin-left:0}
 .qlist{font-size:13.5px;color:var(--sub);margin:8px 0 0}
 .pctn{font-size:12.5px;color:var(--sub)}
+.pctag.n{background:var(--surface2);color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+.pcleg.pctop{margin:4px 0 10px}
 /* v77 공사원가 · 수량산출 표 — 글꼴 통일, 칸 구분선, 머리글 · 항목 · 단위 줄바꿈 없음 */
 table.t.pct.pct th,table.t.pct.pct td,table.t.pct.pct th:first-child,table.t.pct.pct td:first-child{font-family:var(--f-body);font-size:13.5px;line-height:1.5;padding:7px 10px;border:1px solid var(--line);vertical-align:middle;min-width:0}
 table.t.pct.pct th,table.t.pct.pct th:first-child{font-weight:700;color:var(--ink);white-space:nowrap;text-align:center;background:var(--surface2)}
@@ -1917,16 +1919,21 @@ const PCOST = {
     ["", "간접노무비", "현장 보조·감독 인력", "직접 작업하지는 않지만 현장에서 보조 작업을 하는 노무자·종업원과 현장감독자의 기본급·제수당·상여금·퇴직급여충당금. 직접노무비 × 간접노무비율로 계산하고(별표2-1 참고) 직접노무비를 넘을 수 없습니다 — 기계화·자동화로 불가피하면 증빙으로 초과 가능.", "요율"]
   ],
   exp: [
-    ["전력비 · 수도광열비", "시공에 드는 전력·수도·광열 비용. 전력비(공사용 가설전기 등)는 따로 산출하고, 수도광열비는 조달청 기준에서 기타경비에 들어갑니다", "산출:전력비|제비율:수도광열비"],
+    ["전력비", "시공에 드는 전력 비용 — 공사용 전기 사용료(임시전력 기본요금 · 사용요금). 가설전기 설비의 설치 · 철거비는 8번 가설비", "산출"],
+    ["수도광열비", "시공에 드는 수도 · 광열 비용. 조달청 기준에서는 기타경비에 들어갑니다", "제비율", 1],
     ["운반비", "재료비에 들어가지 않은 원재료·반재료·기계기구의 운송비·하역비·상하차비·조작비", "산출"],
     ["기계경비", "표준품셈의 건설기계 경비 산정기준에 따른 비용", "산출"],
     ["특허권사용료", "남의 특허권을 쓸 때 사용 비율에 따라 내는 사용료", "산출"],
     ["기술료", "시공에 직접 필요한 노하우와 그 부대비용으로 외부에 지급하는 비용. 사업 첫해부터 이연상각해 사용 비율로 배분 (이윤 계산에서 제외)", "산출"],
     ["연구개발비", "시공에 직접 필요한 기술개발·연구비, 시험·시범제작비, 기술개발 용역비, 법령에 의한 기술개발촉진비·직업훈련비. 이연상각해 사용 비율로 배분", "산출"],
     ["품질관리비", "법령과 계약조건이 요구하는 품질관리 비용 (품질시험 인건비 포함, 간접노무비의 시험관리인은 제외)", "산출"],
-    ["가설비", "현장사무소·창고·식당·숙사·화장실 등 시공에 필요한 가설물 설치 비용 (노무비·재료비 포함)", "산출"],
+    ["가설비", "현장사무소·창고·식당·숙사·화장실 등 시공에 필요한 가설물 설치 비용 (노무비·재료비 포함). 가설전기 · 용수 설비의 설치 · 철거비도 이 성격이고, 내역서에서는 공통가설공사로 넣기도 합니다", "산출"],
     ["지급임차료", "시공에 직접 쓰는 토지·건물·기계기구(건설기계 제외)의 사용료", "산출"],
-    ["보험료", "산재·고용·건강·연금 등 법령이나 계약조건으로 가입해야 하는 보험의 보험료. 재료비에 넣은 보험료는 빼고, 공사손해보험료는 따로 계상 (건설산업기본법 제22조제7항)", "요율"],
+    ["보험료|산재보험료", "산업재해보상보험 보험료. 사업주가 전액 부담합니다 (보험료징수법 제13조⑤). 노무비 × 3.56% (2026년 건설업 3.5% + 출퇴근재해 0.06%)", "요율"],
+    ["|고용보험료", "실업급여 보험료는 사업주와 근로자가 반씩, 고용안정 · 직업능력개발사업 보험료는 사업주가 전액 부담합니다 (보험료징수법 제13조②④). 원가에는 노무비 × 등급별 요율(조달청 유자격자명부 등급)로 계상", "요율"],
+    ["|건강보험료", "사업주와 근로자가 보험료를 반씩 부담하므로 (국민건강보험법 제76조①) 원가에는 사업주 몫만 계상 — 직접노무비 × 7.19% × 1/2 = 3.595% (2026년). 노인장기요양보험료는 건강보험료 × 13.14%로 함께 계상", "요율"],
+    ["|연금보험료", "근로자(기여금)와 사업주(부담금)가 같은 금액을 반씩 부담하므로 (국민연금법 제88조③) 원가에는 사업주 몫만 계상 — 직접노무비 × 9.5% × 1/2 = 4.75% (2026년, 부칙에 따라 13%까지 해마다 오름)", "요율"],
+    ["|공사손해보험료", "「공사계약일반조건」 제10조에 따라 공사손해보험에 가입할 때 내는 보험료. 경비에 넣지 않고 원가계산서에 따로 계상합니다 (제19조③10호 단서, 제22조)", "별도"],
     ["복리후생비", "노무자·종업원·현장사무소 직원의 의료위생약품대·공상치료비·지급피복비·건강진단비·급식비 등 작업 조건 유지에 직접 관련된 비용", "제비율"],
     ["보관비", "재료·기자재의 창고 사용료 중 외부에 지급하는 비용 (재료비에 넣은 것은 제외)", "산출"],
     ["외주가공비", "재료를 외부에 맡겨 가공하는 실가공비 (외주가공품 가치로 재료비에 넣은 것은 제외, 이윤 계산에서 제외)", "산출"],
@@ -1946,7 +1953,7 @@ const PCOST = {
     ["기타 법정경비", "위에 없는 것으로서 법령에 정해져 있거나 의무로 한 경비", "산출"]
   ],
   genTbl: [["종합공사", [["50억 원 미만", "8.0"], ["50억~300억 원 미만", "6.5"], ["300억 원 이상", "5.0"]]], ["전문 · 전기 · 정보통신 · 소방 및 기타공사", [["5억 원 미만", "8.0"], ["5억~30억 원 미만", "6.5"], ["30억 원 이상", "5.0"]]]],
-  links: [["예정가격작성기준 (계약예규) — 제3절 공사원가계산 제15조~제22조", PC_YJ], ["국가계약법 시행규칙 제8조 — 일반관리비율·이윤율 상한", "https://www.law.go.kr/법령/국가를당사자로하는계약에관한법률시행규칙/제8조"], ["건설기술 진흥법 시행규칙 제60조 — 안전관리비", "https://www.law.go.kr/법령/건설기술진흥법시행규칙/제60조"], ["산업안전보건법 제72조 — 산업안전보건관리비", "https://www.law.go.kr/법령/산업안전보건법/제72조"]]
+  links: [["예정가격작성기준 (계약예규) — 제3절 공사원가계산 제15조~제22조", PC_YJ], ["국가계약법 시행규칙 제8조 — 일반관리비율·이윤율 상한", "https://www.law.go.kr/법령/국가를당사자로하는계약에관한법률시행규칙/제8조"], ["건설기술 진흥법 시행규칙 제60조 — 안전관리비", "https://www.law.go.kr/법령/건설기술진흥법시행규칙/제60조"], ["산업안전보건법 제72조 — 산업안전보건관리비", "https://www.law.go.kr/법령/산업안전보건법/제72조"], ["고용보험 및 산재보험 보험료징수법 제13조 — 보험료 부담", "https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률/제13조"], ["국민건강보험법 제76조 — 보험료 부담", "https://www.law.go.kr/법령/국민건강보험법/제76조"], ["국민연금법 제88조 — 연금보험료 부담", "https://www.law.go.kr/법령/국민연금법/제88조"]]
 };
 function pcMatRows(R, tag){
   const span = (i, c) => { let n = 1; while(i + n < R.length && R[i+n][c]==="" && R[i+n][0]==="") n++; return n; };
@@ -1954,18 +1961,28 @@ function pcMatRows(R, tag){
 }
 function pcBody(cur){
   const P = PCOST;
-  const tag = s => `<span class="pctag ${s==="요율" ? "r" : s==="제비율" ? "g" : s==="공제" ? "x" : ""}">${s}</span>`;
+  const tag = s => `<span class="pctag ${s==="요율" ? "r" : s==="제비율" ? "g" : s==="공제" ? "x" : s==="별도" ? "n" : ""}">${s}</span>`;
   const links = `<div class="ldlinks">${P.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`;
   const toCalc = `<p class="pcgo"><button class="btn" data-go="calc" data-sub="cost">제경비 계산은 계산 탭 → 공사제경비</button></p>`;
   const lead = `<p class="lead2">공사비 원가계산은 「예정가격작성기준」(계약예규) 제3절 공사원가계산(제15조~제22조)을 따릅니다. 원가는 재료비 · 노무비 · 경비 · 일반관리비 · 이윤으로 구분합니다 (제4조).</p>`;
   if(cur==="cmat"){
-    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>구분</th><th>세비목</th><th>항목</th><th>의미</th><th>산정</th></tr></thead><tbody>${pcMatRows(P.mat, tag)}</tbody></table></div>
-    <p class="note">재료비는 제17조, 노무비는 제18조(제10조 준용)에 정해져 있습니다. 산출 = 내역서에서 물량 × 단가로 계산, 요율 = 정해진 율을 곱해 계산.</p>${toCalc}${links}`;
+    return lead + `<ul class="pcleg pctop"><li>${tag("산출")} 내역서에서 물량 × 단가로 계산</li><li>${tag("요율")} 정해진 율을 곱해 계산</li></ul><div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th>구분</th><th>세비목</th><th>항목</th><th>의미</th><th>산정</th></tr></thead><tbody>${pcMatRows(P.mat, tag)}</tbody></table></div>
+    <p class="note">재료비는 제17조, 노무비는 제18조(제10조 준용)에 정해져 있습니다.</p>${toCalc}${links}`;
   }
   if(cur==="cexp"){
-    return lead + `<div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th class="cno">No</th><th>세비목</th><th>의미</th><th>산정</th></tr></thead><tbody>${P.exp.map((r,i)=>`<tr><td class="cno">${i+1}</td><td class="nw"><b>${esc(r[0])}</b></td><td class="txt">${esc(r[1])}</td><td class="nw">${r[2].split("|").map(x => { const [k, n] = x.split(":"); return tag(k) + (n ? ` <span class="pctn">${esc(n)}</span>` : ""); }).join("<br>")}</td></tr>`).join("")}</tbody></table></div>
-    <ul class="pcleg"><li>${tag("산출")} 내역서에서 소요량 × 단가로 계산하거나 실제 드는 비용을 직접 계산</li><li>${tag("요율")} 법령·고시가 정한 요율을 곱해 계산</li><li>${tag("제비율")} 따로 계산하지 않고 기타경비 = (재료비 + 노무비) × 기타경비율로 한꺼번에 계상하는 비목. 요율은 발주기관이 미리 공고한 공사원가 제비율을 따릅니다 (제5조제3항). 조달청 「공사원가계산 제비율 적용기준」(2024.7.1)의 기타경비 항목은 수도광열비 · 복리후생비 · 소모품비 · 여비 · 교통비 · 통신비 · 세금과공과 · 도서인쇄비이고, 발주기관에 따라 항목을 더 넣기도 하니 그 기관 기준을 확인하세요.</li></ul>
-    <p class="note">경비는 공사 시공에 드는 원가 중 재료비·노무비를 뺀 원가이고, 회사 유지를 위한 관리활동 비용인 일반관리비와 구분됩니다 (제19조). 위 27개 세비목은 제19조제3항을 간추린 것입니다.</p>${toCalc}${links}`;
+    const isCont = r => r[0].startsWith("|") || r[3]===1;
+    let no = 0;
+    const rows = P.exp.map((r, i) => {
+      let n = 1; while(i + n < P.exp.length && isCont(P.exp[i+n])) n++;
+      const [a, b] = r[0].split("|");
+      let s = 1; if(b !== undefined && a){ while(i + s < P.exp.length && P.exp[i+s][0].startsWith("|")) s++; }
+      const noTd = isCont(r) ? "" : `<td class="cno" rowspan="${n}">${++no}</td>`;
+      const nameTd = b === undefined ? `<td class="nw" colspan="2"><b>${esc(a)}</b></td>` : (a ? `<td class="nw pcg1" rowspan="${s}"><b>${esc(a)}</b></td>` : "") + `<td class="nw qsub">${esc(b)}</td>`;
+      return `<tr>${noTd}${nameTd}<td class="txt">${esc(r[1])}</td><td class="nw">${r[2].split("|").map(x => { const [k, m] = x.split(":"); return tag(k) + (m ? ` <span class="pctn">${esc(m)}</span>` : ""); }).join("<br>")}</td></tr>`;
+    }).join("");
+    return lead + `<ul class="pcleg pctop"><li>${tag("산출")} 내역서에서 소요량 × 단가로 계산하거나 실제 드는 비용을 직접 계산</li><li>${tag("요율")} 법령·고시가 정한 요율을 곱해 계산</li><li>${tag("제비율")} 따로 계산하지 않고 기타경비 = (재료비 + 노무비) × 기타경비율로 한꺼번에 계상하는 비목. 요율은 발주기관이 미리 공고한 공사원가 제비율을 따릅니다 (제5조제3항). 조달청 「공사원가계산 제비율 적용기준」(2024.7.1)의 기타경비 항목은 수도광열비 · 복리후생비 · 소모품비 · 여비 · 교통비 · 통신비 · 세금과공과 · 도서인쇄비이고, 발주기관에 따라 항목을 더 넣기도 하니 그 기관 기준을 확인하세요.</li><li>${tag("별도")} 경비에 넣지 않고 원가계산서에 따로 계상</li></ul><div class="tbl-wrap wide"><table class="t ctr pct"><thead><tr><th class="cno">No</th><th colspan="2">세비목</th><th>의미</th><th>산정</th></tr></thead><tbody>${rows}</tbody></table></div>
+
+    <p class="note">경비는 공사 시공에 드는 원가 중 재료비·노무비를 뺀 원가이고, 회사 유지를 위한 관리활동 비용인 일반관리비와 구분됩니다 (제19조). No는 제19조제3항의 호 번호입니다. 1호 전력비 · 수도광열비는 산정 방식이 달라 행을 나눴고, 10호 보험료는 보험별로 나눠 적었습니다. 보험료는 법령이나 계약조건으로 가입해야 하는 보험만 계상하고, 재료비에 넣은 보험료는 뺍니다 (건설산업기본법 제22조제7항 등).</p>${toCalc}${links}`;
   }
   if(cur==="cgen"){
     return lead + `<div class="two">
