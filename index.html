@@ -770,12 +770,25 @@ out.push(COST_LAW_NOTE);
 if(window.COST_NOTES) window.COST_NOTES.push("제경비 비대상 재료비·경비(발주기관이나 회사 기준에 따라 제경비 계산에서 빼는 금액)는 기타경비·일반관리비·이윤의 계산 기준에서만 빼고, 산업안전보건관리비·환경보전비·지급보증 수수료는 전체 금액으로 계산합니다. 원가계산서 합계에는 그대로 들어갑니다.", "기타경비 계산 기준을 \"재료비 + 노무비 + 대상경비\"로 고르면 대상경비(산출경비 − 비대상 경비 + 산재·고용·건강·요양·연금 보험료 + 산업안전보건관리비)를 더해 계산합니다. 기타경비율의 적용 기준은 법령에 정해져 있지 않고 발주기관이 미리 공고한 제비율을 따르므로, 발주기관 기준에 맞춰 고르세요.");
 })();</script>
 <script src="data/sheet.js"></script>
+<script>/* v79 설계 용어 추가 */(function(){
+  const T = window.TERMS || [];
+  const at = k => T.findIndex(t => t[0]===k);
+  let r = at("TOCR");
+  if(r >= 0 && !/T\.O\.C\.R/.test(T[r][2])) T[r] = [T[r][0], T[r][1], T[r][2] + " TOCR = TOCG(크레인 거더 상단) + 레일 높이(패드 포함). 도면에는 T.O.C.R로도 씁니다.", T[r][3]];
+  if(at("TOCG") < 0) T.splice(r >= 0 ? r : T.length, 0, ["TOCG","Top of Crane Girder · 크레인 거더 상단","크레인 주행 거더(런웨이 거더) 윗면의 높이. 입면도 · 단면도에 T.O.C.G로 적습니다. 이 위에 레일(패드 포함)이 올라가므로 TOCR보다 레일 높이만큼 낮고, 거더 춤을 빼면 거더 하단(브래킷 받침면) 높이입니다.","level"]);
+  r = at("TOCR");
+  if(at("EH") < 0) T.splice(r >= 0 ? r + 1 : T.length, 0, ["EH","Eave Height · 처마높이","지표면에서 지붕틀 또는 이와 비슷한 수평재를 받치는 벽 · 깔도리 · 기둥의 상단까지 높이 (건축법 시행령 제119조①6호). 공장동 입면도에는 E.H GL+○○,○○○처럼 적습니다. 처마높이 9m 이상이면 착공신고 때 구조안전 확인서류 제출 대상입니다 (같은 시행령 제32조②4호).","level"]);
+})();</script>
 <script>/* v77 설비 약어 추가 */(function(){
   const A = window.ABBR || [], add = [
     ["CEM","Compact Endless casting & rolling Mill (박슬래브 연주-열연 직결 연연속 압연 설비)","hot"],
     ["CNC","Computerized Numerical Control (컴퓨터 수치제어)","elec"],
     ["PGL","Pickling & Galvanizing Line (산세 · 용융아연도금 연속설비)","cold"],
-    ["TCM","Tandem Cold Mill (냉간 연속압연기)","cold"]];
+    ["TCM","Tandem Cold Mill (냉간 연속압연기)","cold"],
+    ["APS","Advanced Planning & Scheduling (생산계획 · 일정계획 시스템)","elec"],
+    ["BOM","Bill Of Material (자재명세서)","gen"],
+    ["DC","Down Coiler (권취기, D/C로도 표기)","hot"],
+    ["SCR","Selective Catalytic Reduction (선택적 촉매 환원 탈질설비, 배기가스 NOx 저감)","util"]];
   add.forEach(n => {
     if(A.some(a => a[0]===n[0] && a[1]===n[1])) return;
     const same = A.map(a => a[0]).lastIndexOf(n[0]);
